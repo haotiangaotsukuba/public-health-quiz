@@ -44,13 +44,53 @@ function metrics(pool){
  return tabs+'<p class="caption">测评范围 · '+pool.title+'。'+(pool.broad?'可跨专业探索。':'按上方升学方向选题，可切换到全部领域。')+'</p><div class="metric-row" aria-live="polite">'+[[pool.groups.length,'测评领域'],[pool.topics.length,'国际研究方向'],[pool.styles.length,'研究工作偏好']].map(([n,label])=>'<div class="metric"><strong>'+n+'</strong><span>'+label+'</span></div>').join('')+'</div><p class="caption">入门版只测领域兴趣。初探和深入版还会考察以下工作偏好。<br>'+pool.styles.map(s=>s[1]).join('、')+'。</p>'
 }
 function buildQuestions(m){const pool=scopeFor();if(m==='intro')return pool.groups.map(g=>({id:'intro'+g.id,target:g.id,kind:'topic',text:'我愿意'+g.route[2]+'。'}));let rows=[];let buckets=pool.groups.map(g=>pool.topics.filter(d=>d.group===g.id));for(let pass=0;pass<(m==='full'?2:1);pass++){for(let k=0;k<Math.max(...buckets.map(b=>b.length));k++){for(let j=0;j<buckets.length;j++){let b=buckets[(j+pass*3)%buckets.length],d=b[k];if(d)rows.push({id:d.id+'_'+pass,kind:'topic',target:d.id,text:'我对'+d.items[pass]+'感兴趣。'});}}}for(let p=0;p<(m==='full'?2:1);p++){for(let s of pool.styles)rows.push({id:'s_'+s[0]+'_'+p,kind:'style',target:s[0],text:s[2+p]});}return rows}
-const duo='<img class="duo" src="duo.webp" alt="" width="600" height="600" fetchpriority="high">';
-const art=n=>'<div class="scene s'+n+'" aria-hidden="true"></div>';
+const duo='<img class="duo" src="duo.webp" alt="" width="1402" height="1122" fetchpriority="high">';
+const art=n=>'<div class="scene s'+(n%4)+' page'+Math.floor(n/4)+'" aria-hidden="true"></div>';
+const sceneIndex=[1,0,7,2,2,9,8,4,4,13,5,0,9,10,1,13,15,14,14,12,0,6,10,7,2,13,6,11,15,7,14,12,6,7,15,5,0,8,2,14];
+const majorScenes=[1,0,4,5,14,7,9,12,7,14,14,2,2,2,4,6,10,15,11,13];
 function fieldScene(q){
- const d=DIRECTIONS.find(d=>d.id===q.target),g=groupMap[q.target];
- const traits=q.kind==='style'?[q.target]:d?d.styles:g?DIRECTIONS.filter(x=>x.group===g.id).flatMap(x=>x.styles):[];
- const pool=[...new Set(traits.map(t=>t==='wet'?0:['people','field','rapid'].includes(t)?1:2))];
- return art(pool.length?pool[idx%pool.length]:1)
+ if(q.kind==='style')return art(({data:2,method:14,field:8,wet:0,people:15,policy:12,rapid:10,long:6})[q.target]);
+ const d=DIRECTIONS.find(d=>d.id===q.target);
+ const specific={6:8,7:9,8:9,9:8,10:8,15:4,17:5,20:5,27:10,29:12,34:13,39:12,44:1,53:4,58:1,59:13,60:15,65:11,66:12,69:6,71:6,77:14,81:11,82:11,86:9,88:14,93:7,97:5,114:9,116:8,117:8,118:4,121:15,122:10,124:13,129:10,130:6};
+ const n=d?specific[+d.id.slice(1)]??sceneIndex[+d.group.slice(1)-1]:sceneIndex[+q.target.slice(1)-1];
+ return art(n??1)
+}
+const fieldCards=[
+ [4,8,'午餐怎么搭配？','What makes a balanced lunch?','給食の栄養バランスは？'],
+ [8,7,'这条河的水质如何？','How clean is the river?','川の水はきれい？'],
+ [6,22,'怎样陪老人健康变老？','What helps us age well?','健やかに年を重ねるには？'],
+ [9,6,'车间有多吵？','How loud is the factory?','工場の騒音はどれくらい？'],
+ [5,11,'宝宝长得怎么样？','How is the baby growing?','赤ちゃんの成長は？'],
+ [11,28,'动物健康与我何干？','How do animals affect our health?','動物と人の健康のつながりは？'],
+ [10,14,'灾后先把物资送到哪？','Where should aid go first?','支援物資はどこへ届ける？'],
+ [7,24,'怎样让运动成为习惯？','What keeps us moving?','運動を習慣にするには？'],
+ [15,17,'心事可以跟谁说？','Who can we talk to?','悩みを誰に話せる？'],
+ [12,20,'健康问题会跨越国界吗？','Does health cross borders?','健康課題に国境はある？'],
+ [13,16,'怎样把健康知识讲明白？','What makes health advice clear?','健康情報をどう伝える？'],
+ [14,19,'有限的经费怎么用？','How should we spend a limited budget?','限られた予算をどう使う？'],
+ [0,21,'样品里藏着什么？','What is in the sample?','検体から何がわかる？'],
+ [1,1,'为什么这条街病例多？','Why are cases clustered here?','この通りに患者が多いのはなぜ？'],
+ [2,4,'数据背后有什么规律？','What can the data tell us?','データから何が見える？']
+];
+function fieldDiary(l=0){
+ return '<section class="diary"><div class="diarytop"><h2>'+['公卫现场','Field notes','公衆衛生の現場'][l]+'</h2><div><button id="diaryPrev" aria-label="'+['上一组','Previous','前へ'][l]+'">←</button><span id="diaryNum" aria-live="polite"></span><button id="diaryNext" aria-label="'+['下一组','Next','次へ'][l]+'">→</button></div></div><div id="diaryList"></div><dialog id="diaryDialog" aria-labelledby="diaryTitle"></dialog></section>'
+}
+function bindDiary(l=0,name=g=>g.name,topicName=d=>d.name){
+ let page=0;
+ const dialog=byId('diaryDialog');
+ function draw(){
+ byId('diaryNum').textContent=(page+1)+' / 5';
+ byId('diaryList').innerHTML=fieldCards.slice(page*3,page*3+3).map(([n,g,...q],i)=>'<button class="postcard" data-diary="'+(3*page+i)+'">'+art(n)+'<span><small>'+name(groupMap['f'+g])+'</small><b>'+q[l]+' ↗</b></span></button>').join('')
+ }
+ byId('diaryPrev').onclick=()=>{page=(page+4)%5;draw()};
+ byId('diaryNext').onclick=()=>{page=(page+1)%5;draw()};
+ byId('diaryList').onclick=e=>{
+ const b=e.target.closest('[data-diary]');if(!b)return;
+ const [n,id,...q]=fieldCards[+b.dataset.diary],g=groupMap['f'+id];
+ dialog.innerHTML='<form method="dialog"><button aria-label="'+['关闭','Close','閉じる'][l]+'">×</button></form>'+art(n)+'<h2 id="diaryTitle">'+q[l]+'</h2><b>'+name(g)+'</b><p>'+['可以探索的方向','Research topics','研究テーマ'][l]+'</p><ul>'+DIRECTIONS.filter(d=>d.group===g.id).map(d=>'<li>'+topicName(d)+'</li>').join('')+'</ul>';
+ dialog.showModal()
+ };
+ draw()
 }
 function cover(kicker,line,question,desc,a,b,extra=''){
  return '<section class="cover"><div class="titleblock"><div class="kicker">'+kicker+'</div><h1>'+line+'<br><em>'+question+'</em></h1></div>'+duo+'<div class="openbook"><p>'+desc+'</p><div class="routes"><button id="viaMajor">'+a+' <span>→</span></button><button id="viaJob">'+b+' <span>→</span></button></div>'+extra+'</div></section>'
@@ -661,8 +701,8 @@ function stagePane(){
 function home(){
 jobMode=false;related=false;view='home';
 const pool=scopeFor(),counts={quick:pool.topics.length+pool.styles.length,full:2*(pool.topics.length+pool.styles.length)};
-el.innerHTML=(major<0?cnCover():'<div class="hero"><div><div class="eyebrow">公卫探索手册　/　升学篇</div><h1>进入公共卫生学院之后</h1>'+gateways()+picker()+'</div><div class="compass">'+art(1)+'</div></div>')+(major<0?'<p class="note">还没分专业？选择“其他专业或尚未分专业”，也可以探索全部 '+GROUPS.length+' 个领域。选择具体专业后默认测评相关领域，也可切换为全部领域。</p>':('<div class="toolrow"><button id="startHero" class="btn">做兴趣测评</button>'+(aliases[major]?'<button class="btn secondary" data-related>查看相关职业</button>':'')+'<button id="browse" class="btn secondary">查看全部 '+GROUPS.length+' 个领域</button></div>'+warning+'<div id="degreePanel">'+stagePane()+'</div><h2 class="section-title" id="choose">03　选择测评方式</h2>'+metrics(pool)+'<div class="modes">'+[['intro','本科入门',pool.groups.length+' 题 · 每个领域一项工作','按兴趣分组查看升学与就业路径'],['quick','研究方向初探',counts.quick+' 题 · 每个方向一道题','比较研究兴趣与工作方式'],['full','深入探索',counts.full+' 题 · 每个方向两道题','适合已有研究经历、想仔细比较的人']].map(([m,t,n,desc])=>'<button class="choice '+(mode===m?'active':'')+'" data-mode="'+m+'"><strong>'+t+'</strong><small>'+n+'</small><small>'+desc+'</small></button>').join('')+'</div><div class="toolrow"><button class="btn" id="start">开始测评</button>'+(saved&&Object.keys(saved.answers||{}).length?'<button class="btn secondary" id="resume">继续上次测评 · '+scopeFor(saved.major??major,saved.allFields!==false).title+'</button>':'')+'</div>'+catalog()+'<div class="note">不考专业知识，没有标准答案。请选择你真实感兴趣或愿意投入的活动。结果仅反映自报兴趣与工作偏好；本科专业只影响默认选题范围，不参与分数计算。答题数据只保存在当前浏览器，不上传服务器。</div>'));
-linkGate();const pick=byId('major');
+el.innerHTML=(major<0?cnCover():'<div class="hero"><div><div class="eyebrow">公卫探索手册　/　升学篇</div><h1>进入公共卫生学院之后</h1>'+gateways()+picker()+'</div><div class="compass">'+art(majorScenes[major])+'</div></div>')+(major<0?fieldDiary():('<div class="toolrow"><button id="startHero" class="btn">做兴趣测评</button>'+(aliases[major]?'<button class="btn secondary" data-related>查看相关职业</button>':'')+'<button id="browse" class="btn secondary">查看全部 '+GROUPS.length+' 个领域</button></div>'+warning+'<div id="degreePanel">'+stagePane()+'</div><h2 class="section-title" id="choose">03　选择测评方式</h2>'+metrics(pool)+'<div class="modes">'+[['intro','本科入门',pool.groups.length+' 题 · 每个领域一项工作','按兴趣分组查看升学与就业路径'],['quick','研究方向初探',counts.quick+' 题 · 每个方向一道题','比较研究兴趣与工作方式'],['full','深入探索',counts.full+' 题 · 每个方向两道题','适合已有研究经历、想仔细比较的人']].map(([m,t,n,desc])=>'<button class="choice '+(mode===m?'active':'')+'" data-mode="'+m+'"><strong>'+t+'</strong><small>'+n+'</small><small>'+desc+'</small></button>').join('')+'</div><div class="toolrow"><button class="btn" id="start">开始测评</button>'+(saved&&Object.keys(saved.answers||{}).length?'<button class="btn secondary" id="resume">继续上次测评 · '+scopeFor(saved.major??major,saved.allFields!==false).title+'</button>':'')+'</div>'+catalog()+'<div class="note">不考专业知识，没有标准答案。请选择你真实感兴趣或愿意投入的活动。结果仅反映自报兴趣与工作偏好；本科专业只影响默认选题范围，不参与分数计算。答题数据只保存在当前浏览器，不上传服务器。</div>'));
+linkGate();if(major<0)bindDiary();const pick=byId('major');
 if(major<0&&saved&&Object.keys(saved.answers||{}).length){
  const pane=byId('pickBox');if(pane&&pane.insertAdjacentHTML){pane.insertAdjacentHTML('afterend','<button class="headerlink" id="resumeCover">继续上次测评 →</button>');byId('resumeCover').onclick=()=>start(true)}
 }
