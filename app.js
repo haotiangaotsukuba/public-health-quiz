@@ -156,7 +156,8 @@ let major=-1,level=0,allFields=false;
 const selectedFields=()=>major<0?[]:selectedFieldsFor(major);
 function degreeNames(g,doctoral){
  const rows=degrees.filter(d=>d[2].split(' ').includes(g.id.slice(1)));
- return rows.map(d=>d[0]).filter(Boolean).join('、')+'（学术学位）'+(doctoral?(+g.id.slice(1)<=26?'；公共卫生（专业博士，限开设该项目的院校）':''):'；'+rows.map(d=>d[1]).filter(Boolean).join('、')+'（专业学位）')
+ const professional=doctoral?[...(+g.id.slice(1)<=26?['公共卫生']:[]),...(['f17','f35','f36'].includes(g.id)?['应用心理']:[]),...(['f10','f36'].includes(g.id)?['教育']:[])]:[];
+ return rows.map(d=>d[0]).filter(Boolean).join('、')+'（学术学位）'+(doctoral?(professional.length?'；'+professional.join('、')+'（专业博士，另核对院校和工作经历要求）':''):'；'+rows.map(d=>d[1]).filter(Boolean).join('、')+'（专业学位）')
 }
 const proofLinks=["https://www.nhc.gov.cn/wjw/c100221/202201/bf63069268f74e2ba0d34c77fe23bc08/files/a88a0623d1e5483d988c2332f46fc1a6.pdf#page=1","https://www.nhc.gov.cn/bgt/2014dsq/201409/5947b3ce440141e483c5312a58b2fd24/files/1745204461046_79960.pdf#page=46","https://xzfg.moj.gov.cn/front/law/detail?LawID=209","https://ypjg.ln.gov.cn/ypjg/zwgk/flfg/zcjd/15164D06F4734A26A5004BF35F712406/index.shtml","https://rst.hunan.gov.cn/rst/hnrsksw/c103116/202601/t20260115_33893972.html","https://xmsyj.moa.gov.cn/gzdt/202104/t20210429_6366950.htm","https://www.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyxzfg/202204/t20220422_620496.html","https://wsjk.ln.gov.cn/wsjk/index/gsgg/2026112511555285849/2026112511545245710.pdf#page=7","https://yjj.sh.gov.cn/qtgzwj/20260608/89cbf084b5cb4eab8fd0fb56d8538a1d.html","https://www.mohrss.gov.cn/SYrlzyhshbzb/zcfg/SYzhengqiuyijian/202106/W020210617509883512289.pdf#page=1","https://wsjkw.cq.gov.cn/igixmj/xjgk/202405/tGovMsgBox_977671.html","https://www.mohrss.gov.cn/xxgk2020/fdzdgknr/jcgk/zqyj/202207/W020220721603447106467.pdf#page=1","https://www.fxtp.gov.cn/content/2026/1114507.html","https://rsj.nantong.gov.cn/ntsrsj/upload/a67aeee8-d496-42d4-886a-e1131814fe52.pdf#page=9","https://app.www.gov.cn/govdata/gov/202205/24/485293/article.html"];
 proofLinks.push(...["https://www.nhc.gov.cn/wjw/c100221/202401/bc7bac54cd444a0f9154b0e4f53917d0/files/%E8%81%8C%E4%B8%9A%E5%8D%AB%E7%94%9F%E6%8A%80%E6%9C%AF%E6%9C%8D%E5%8A%A1%E6%9C%BA%E6%9E%84%E7%AE%A1%E7%90%86%E5%8A%9E%E6%B3%95%EF%BC%882023%E5%B9%B411%E6%9C%883%E6%97%A5%E4%BF%AE%E6%94%B9%EF%BC%89.pdf#page=11","https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/fgs/art/2025/art_6892dba109e54ea894aec4340e8f7427.html","https://gdkfq.ezhou.gov.cn/gk/xxgkml/zcfg_1828/gjzcfg/202011/t20201113_368318.html","https://www.stats.gov.cn/fw/tjzyjszgks/ksxx/zcfg/202504/t20250411_1959278.html","https://chinajob.mohrss.gov.cn/c/2023-07-20/382768.shtml"]);
@@ -520,6 +521,7 @@ function serviceDetail(j){
 const unitGroups=['公务员','事业单位','社区','民营企业','外企','国企','社会组织／NGO','学校','民营医院'];
 let unit='';
 function classify(id,r){
+ if(workUnits.has(id))return workUnits.get(id);
  if(partyUnits.has(id))return [partyUnits.get(id)];
  if(svcMap.has(id))return [svcMap.get(id).unit];
  const cat=r[5],name=r[0],u=[];
@@ -595,6 +597,26 @@ put('心理与儿童发展','心理学研究助理','心研',[96,120,60],'整理
 put(edu,'中小学心理健康教育教师','心师',[120,31,18],'设计心理健康课程，组织班级活动并协调家校支持','心理学、应用心理学等，按学段和岗位目录核对','心理学、教育学','教育、应用心理','学校联结、心理健康教育','课堂设计、家校沟通、转介协作','设计一节帮助新生适应校园生活的班会课。','心理老师 心理教师');
 put(edu,'幼儿园教师','幼师',[97,17,98],'组织游戏活动，观察幼儿发展并与家长沟通','学前教育等，按招聘公告核对','教育学、心理学','教育、应用心理','游戏与社会性发展、家园共育','儿童观察、活动设计、家园沟通','根据虚构的游戏场景写一份不带评价的观察记录。','幼师 幼教');
 put(ngo,'家庭教育项目专员','家教',[97,98,95],'组织亲子活动和家长工作坊，评估家庭参与情况','学前教育、心理学、应用心理学、社会工作等','教育学、心理学、社会学','教育、应用心理、社会工作','家庭养育、亲子互动','家长访谈、活动组织、项目评价','拟一份亲子阅读活动计划，列出两项评价指标。','亲职教育 家庭支持');
+const psychWork='心理测评与行为研究',earlyWork='学前教育与教研';
+Object.assign(rules,{
+ 心评:['测评岗位要求','核对量表使用授权、测量学训练和数据保护要求。测评工具开发不等于临床诊断。'],
+ 用研:['研究与作品集','查看招聘说明中的访谈、定量分析及作品集要求。涉及患者或未成年人时需另核对研究伦理与数据保护要求。'],
+ 员援:['项目协调要求','核对企业项目经验、保密流程和服务边界。这里指项目组织与转介协调，专业咨询与诊疗岗位需另查资格。'],
+ 课程:['课程开发要求','核对是否需要园所实践、课程作品或教师资格。兼任幼儿园教师时另查任教条件。'],
+ 教研:['教研岗位招聘','核对招聘对象、教学年限、教师资格、职称与教研成果。部分岗位面向在职教师，先确认是否接收应届生。']
+});
+const workUnits=new Map();
+function role65(units,...row){workUnits.set(careers.length,units);put(...row)}
+const psychUG='心理学、应用心理学等',earlyUG='学前教育、教育学等';
+role65(['事业单位','民营企业','外企'],psychWork,'心理测量与测评研发专员','心评',[96,95,120],'编制题项，分析信效度并检验不同群体间的测量等值性',psychUG,'心理学（心理测量方向）、统计学','应用心理、应用统计','心理测量、项目反应理论','问卷设计、R、验证性因子分析','用模拟问卷数据比较两个年级的题项表现。','量表 人才测评');
+role65(['民营企业','外企','国企'],psychWork,'数字健康用户研究员（UX）','用研',[95,96,31],'访谈用户并测试健康应用的操作流程，找出使用障碍','心理学、应用心理学、设计学等','心理学（认知与人因方向）','应用心理','人机交互、健康行为','访谈、可用性测试、实验设计','画出老年用户在模拟挂号页面上的操作路径。','用户体验 人因工程');
+role65(['民营企业','外企','国企'],psychWork,'员工心理援助项目专员（EAP）','员援',[31,95,98],'组织员工支持活动，协调转介并用汇总数据评估项目',psychUG,'心理学（组织心理方向）','应用心理、社会工作','职业压力、组织心理','需求调查、项目管理、隐私保护','设计一份匿名的员工支持服务反馈表。','职场心理 企业心理健康');
+role65(['民营企业','民办幼儿园','学校'],earlyWork,'幼儿课程研发专员','课程',[97,17,98],'开发游戏活动与教师手册，根据试教反馈修改课程',earlyUG,'教育学（学前教育学、课程与教学论）','教育（学前教育）','游戏课程、活动设计','课程设计、儿童观察、教师访谈','写一份适合中班的合作游戏方案和观察表。','幼教产品 课程设计');
+role65(['事业单位','学校','公办幼儿园','民办幼儿园'],earlyWork,'学前教育教研员','教研',[98,97,17],'组织园本教研、观察课堂并反馈保教质量',earlyUG,'教育学（学前教育学、课程与教学论）','教育（学前教育）','师幼互动、教育质量评价','课堂观察、教研组织、评价工具','根据虚构的集体活动记录拟定教师反馈建议。','幼儿园教研 保教质量');
+for(const [name,ug,grad,pro,ids,task,focus,exercise] of [
+ ['高校学前教育专业教师',earlyUG,'教育学（学前教育学）','教育（学前教育）',[97,98,17],'讲授儿童发展与游戏课程，指导教育实习并开展园所研究','早期儿童发展、教师教育','设计一节幼儿同伴互动观察课。'],
+ ['高校心理学专业教师',psychUG,'心理学（基础心理学、发展与教育心理学、应用心理学）','应用心理',[96,95,120],'讲授心理学与研究方法，指导学生实验并开展实证研究','心理测量、认知发展与健康行为','用模拟数据设计一节心理统计实验课。']
+])role65(['学校','公办本科','民办本科','事业单位'],edu,name,'教',ids,task,ug,grad,pro,focus,'授课、科研设计、论文写作',exercise,'高校专任教师 大学教师');
 const appliedRoles=new Set(['疾控数据分析师','统计编程师（SAS／R）','真实世界研究分析师（RWE）','生物统计师','卫生经济与结局研究员（HEOR）','商业健康险精算分析师','公益项目监测与评估官员（M&E）','统计部门·经济调查与统计分析','互联网与商业数据分析师（转码）']);
 const byCareer=careers.map((r,id)=>{
  const [name,ug,ids,rule,task,cat]=r,topics=ids.map(i=>DIRECTIONS[i]);
@@ -610,6 +632,7 @@ try{let ids=JSON.parse(localStorage.getItem(trayKey));if(Array.isArray(ids))chos
 const aliases=['预防医学','卫生检验与检疫','食品卫生与营养学','妇幼保健医学','卫生事业管理|公共事业管理','健康管理|健康服务与管理','卫生监督','全球健康学','运动与公共健康','医疗保险','劳动与社会保障','大数据管理与应用','统计学|生物统计','应用统计学','医学信息','食品质量与安全','护理学','临床医学','社会工作','动物医学','心理学','应用心理学|心理学','学前教育|幼儿教育'];
 function relation(j){
  if(!aliases[major])return '';
+ if(pathwayMap.get(j.id)?.some(r=>r.name===majors[major][0]))return '工作类型相关，另核对资格';
  if(majors[major][0]==='应用统计学'&&appliedRoles.has(j.name))return '统计方法相关，另核对专业要求';
  if(svcMap.has(j.id))return '项目路径，另核对条件';
  if(j.cat===general)return '其他机关职位，核对专业限制';if(j.cat===off)return '查职位表专业代码';if(j.rule==='医'&&![0,3].includes(major))return '';if(j.cat===switchCat)return '跨专业转行参考';
@@ -624,7 +647,7 @@ const extraWords={'私立高职专科':'民办高职专科','私立中职中专'
 function rankJob(j){
  const rel=relation(j);
  if((unit&&!j.units.includes(unit))||(related&&!rel)||(jobFilter&&(jobFilter===phys?!isPhys(j):j.cat!==jobFilter))||(certFilter&&certType(j)!==certFilter))return -1;
- let score=related&&rel==='统计方法相关，另核对专业要求'?12:related&&rel==='列有相关本科背景'?10:0;
+ let score=related&&rel==='工作类型相关，另核对资格'?20:related&&rel==='统计方法相关，另核对专业要求'?12:related&&rel==='列有相关本科背景'?10:0;
  for(let word of jobText.trim().toLowerCase().split(/\s+/).filter(Boolean)){
  if(experienceFor(j)&&['党员优先','党员','经验判断'].includes(word)){score++;continue}
  const choices=[word,word.replace('公共卫生医师','公卫医师').replace('儿童保健科','儿保科').replace('公共卫生科','公卫科').replace('医院感染管理科','院感科')];if(Object.prototype.hasOwnProperty.call(extraWords,word))choices.push(extraWords[word]);
@@ -683,7 +706,7 @@ function linkGate(){
 function jobDetail(j){
  if(svcMap.has(j.id))return serviceDetail(j);
  const [label,note,...refs]=rules[j.rule];
- return '<section class="panel jobinfo" id="jobinfo"><button class="headerlink" id="toJobs">← 返回职业列表</button><p class="caption">'+j.cat+'</p><h2>'+j.name+'</h2>'+politicalTag(j)+'<p>'+j.task+'。</p><div class="unitdesc"><b>'+j.units.join(' · ')+'</b><p>'+unitHint(j)+'</p></div>'+toggleChip(j)+'<div id="tray">'+tray()+'</div><aside class="note"><strong>需要什么证？　'+label+'</strong><p>'+note+'</p>'+guideFor(j)+'<div class="refs">'+refs.map(i=>'<a target="_blank" rel="noopener" href="'+proofLinks[i]+'">'+proofNames[i]+' ↗</a>').join('')+'</div></aside>'+careerExtra(j)+'<h3>可以读什么专业？</h3><p class="caption">按工作内容选出的学习路径。先看目标岗位要求的学历层次与专业代码，硕博栏目供继续深造时参考，涉及执业准入时先核对上方条件。公共管理硕士等项目需另查工作年限，临床、护理等项目需核对前置专业。</p><dl><dt>本科基础</dt><dd>'+j.ug+'</dd><dt>硕士</dt><dd>学硕可查'+j.grad+'。'+(j.pro?'专硕可查'+j.pro+'。':'')+'</dd><dt>博士</dt><dd>有研究或教学计划时，可在'+j.grad+'等学科查找研究团队。'+(j.grad.includes('公共卫生与预防医学')?'也可查开设公共卫生专业博士的院校。':'')+'</dd></dl><h3>'+(j.cat===general?'报考前先做什么？':j.cat===switchCat?'可衔接的公卫课题':'适合深入的研究方向')+'</h3>'+(j.cat===general?'<p>在职位表中先筛学历、学位和专业，保留允许报考的职位，再逐一查备注、基层工作经历和服务年限。上述硕博建议仅供了解工作内容。</p>':'')+j.topics.map((t,i)=>'<details class="group" '+(i?'':'open')+'><summary><b>'+t.name+'</b><small>'+t.en+'</small></summary><p>常用方法 · '+t.methods+'</p><p>能力准备 · '+t.skills+'</p><p>课题示例 · '+t.example+'</p></details>').join('')+([general,off].includes(j.cat)?'<p class="note"><b>查职位表时</b>　先查国家公务员局或省级公务员主管部门发布的当年公告、招考简章和职位表，按招录机关、职位代码核对资格。以上为工作方向示例，不代表当年有对应空缺。</p>':'<p class="note"><b>查招聘公告时</b>　搜索“目标城市＋'+j.name.split('（')[0]+'＋招聘”，核对本科和最高学历限制、学位、工作年限、证书类别与取得期限。读相关方向不会自动获得报考或执业资格。</p>')+'<div class="toolrow"><button class="btn" id="againJobs">继续选职业</button>'+(jobReturn?'<button id="backOrigin" class="btn secondary">'+(jobReturn==='result'?'返回测评报告':'返回本科路径')+'</button>':'')+'<button class="btn secondary" id="jobQuiz">做兴趣测评</button></div></section>'
+ return '<section class="panel jobinfo" id="jobinfo"><button class="headerlink" id="toJobs">← 返回职业列表</button><p class="caption">'+j.cat+'</p><h2>'+j.name+'</h2>'+politicalTag(j)+'<p>'+j.task+'。</p><div class="unitdesc"><b>'+j.units.join(' · ')+'</b><p>'+unitHint(j)+'</p></div>'+toggleChip(j)+'<div id="tray">'+tray()+'</div><aside class="note"><strong>需要什么证？　'+label+'</strong><p>'+note+'</p>'+guideFor(j)+'<div class="refs">'+refs.map(i=>'<a target="_blank" rel="noopener" href="'+proofLinks[i]+'">'+proofNames[i]+' ↗</a>').join('')+'</div></aside>'+careerExtra(j)+pathsForRole(j)+'<h3>可以读什么专业？</h3><p class="caption">按工作内容选出的学习路径。先看目标岗位要求的学历层次与专业代码，硕博栏目供继续深造时参考，涉及执业准入时先核对上方条件。公共管理硕士等项目需另查工作年限，临床、护理等项目需核对前置专业。</p><dl><dt>本科基础</dt><dd>'+j.ug+'</dd><dt>硕士</dt><dd>学硕可查'+j.grad+'。'+(j.pro?'专硕可查'+j.pro+'。':'')+'</dd><dt>博士</dt><dd>有研究或教学计划时，可在'+j.grad+'等学科查找研究团队。'+(j.grad.includes('公共卫生与预防医学')?'也可查开设公共卫生专业博士的院校。':'')+'</dd></dl><h3>'+(j.cat===general?'报考前先做什么？':j.cat===switchCat?'可衔接的公卫课题':'适合深入的研究方向')+'</h3>'+(j.cat===general?'<p>在职位表中先筛学历、学位和专业，保留允许报考的职位，再逐一查备注、基层工作经历和服务年限。上述硕博建议仅供了解工作内容。</p>':'')+j.topics.map((t,i)=>'<details class="group" '+(i?'':'open')+'><summary><b>'+t.name+'</b><small>'+t.en+'</small></summary><p>常用方法 · '+t.methods+'</p><p>能力准备 · '+t.skills+'</p><p>课题示例 · '+t.example+'</p></details>').join('')+([general,off].includes(j.cat)?'<p class="note"><b>查职位表时</b>　先查国家公务员局或省级公务员主管部门发布的当年公告、招考简章和职位表，按招录机关、职位代码核对资格。以上为工作方向示例，不代表当年有对应空缺。</p>':'<p class="note"><b>查招聘公告时</b>　搜索“目标城市＋'+j.name.split('（')[0]+'＋招聘”，核对本科和最高学历限制、学位、工作年限、证书类别与取得期限。读相关方向不会自动获得报考或执业资格。</p>')+'<div class="toolrow"><button class="btn" id="againJobs">继续选职业</button>'+(jobReturn?'<button id="backOrigin" class="btn secondary">'+(jobReturn==='result'?'返回测评报告':'返回本科路径')+'</button>':'')+'<button class="btn secondary" id="jobQuiz">做兴趣测评</button></div></section>'
 }
 function quickTray(){return chosen.length?'<button data-up>已选 '+chosen.length+' / 3 · 修改</button><button data-compare '+(chosen.length<2?'disabled':'')+'>查看对比 →</button>':''}
 document.addEventListener('click',e=>{if(e.target.closest('[data-up]'))byId('tray').scrollIntoView()});
@@ -749,12 +772,49 @@ const workExamples = {
  "护理学":[51,21,26,52,53,56,76,106,25],
  "临床医学":[26,27,34,20,45,36,64,78,25],
  "社会工作":[54,55,53,114,117,118,119,121,109],
- "动物医学":[67,66,132,17,11,131,71,18,13],
- "心理学":[189,47,46,75,190,63,60,110,192],
- "应用心理学":[190,47,192,189,48,53,114,117,105],
- "学前教育":[191,77,46,192,114,44,48,115,110]
+ "动物医学":[67,66,132,17,11,131,71,18,13]
 };
+// Each route connects graduate search terms to three existing career records.
+function linkedPaths(name=majors[major]?.[0]){
+ const t=sheetText;
+ const routes={
+ 心理学:[
+ [t('心理测量与高校科研','Measurement and academic research','心理測定・大学研究'),t('心理学 0402（基础心理学、心理测量）或应用心理 0454','Psychology 0402 or Applied Psychology 0454','心理学 0402・応用心理 0454'),t('心理学 0402，检索认知心理、测量等值性与心理统计','Psychology 0402 · cognition and psychometrics','心理学 0402・認知心理と心理測定'),[189,193,199]],
+ [t('儿童发展与学校支持','Child development and school support','子どもの発達・学校支援'),t('发展与教育心理学或教育硕士·心理健康教育 045116','Developmental psychology or Mental Health Education 045116','発達・教育心理学、心理健康教育 045116'),t('心理学或教育学，检索同伴关系、校园联结和入学适应','Psychology or Education · peer relations and school adjustment','心理学・教育学、仲間関係と学校適応'),[46,47,190]],
+ [t('睡眠、行为与人群健康','Sleep and population health','睡眠・行動と集団の健康'),t('心理学或公共卫生 1053，关注睡眠和健康行为','Psychology or Public Health 1053','心理学・公衆衛生 1053'),t('公共卫生与预防医学 1004 或心理学，检索精神流行病学、睡眠与情绪','Public Health and Preventive Medicine 1004 or Psychology · sleep and mood','公衆衛生・予防医学 1004 または心理学、睡眠と感情'),[75,63,60]]],
+ 应用心理学:[
+ [t('学校心理与家庭支持','School and family support','学校・家庭支援'),t('教育硕士·心理健康教育 045116 或应用心理 0454','Mental Health Education 045116 or Applied Psychology 0454','心理健康教育 045116・応用心理 0454'),t('心理学（发展与教育心理学）或教育博士·学生发展与教育 045172','Developmental psychology or EdD in Student Development 045172','発達・教育心理学、教育博士 045172（学生の発達と教育）'),[190,47,192]],
+ [t('企业心理与用户研究','Workplace and user research','産業心理・ユーザー研究'),t('应用心理 0454 或心理学 0402，关注组织心理与人因','Applied Psychology 0454 or Psychology 0402 · organisations and human factors','応用心理 0454・心理学 0402、組織心理と人間工学'),t('心理学或应用心理专业博士，检索组织行为、人机交互与测评','Psychology or a professional doctorate in Applied Psychology · organisational behaviour and HCI','心理学・応用心理専門博士、組織行動と人間工学'),[195,194,193]],
+ [t('社区心理与项目评价','Community programmes and evaluation','地域支援・事業評価'),t('应用心理 0454、社会工作 0352 或公共卫生 1053','Applied Psychology 0454, Social Work 0352 or Public Health 1053','応用心理 0454・社会工作 0352・公衆衛生 1053'),t('心理学或公共卫生与预防医学，检索照护者压力与社区干预评价','Psychology or Public Health · caregiver stress and intervention evaluation','心理学・公衆衛生、介護者の負担と介入評価'),[53,117,110]]],
+ 学前教育:[
+ [t('幼儿园教学与课程研发','Preschool teaching and curriculum','幼児教育・カリキュラム開発'),t('教育硕士·学前教育 045118 或教育学·学前教育学','Early Childhood Education 045118 or academic Education','幼児教育 045118・教育学（幼児教育学）'),t('教育学 0401（学前教育学、课程与教学论）或教育博士·学校课程与教学 045171','Education 0401 or EdD in Curriculum and Instruction 045171','教育学 0401・教育博士 045171（学校教育課程と授業）'),[191,196,197]],
+ [t('儿童发展与高校科研','Child development and higher education','子どもの発達・大学教育'),t('学前教育学、发展与教育心理学，关注游戏和师幼互动','Early childhood or developmental psychology · play and teacher–child interaction','幼児教育学・発達心理学、遊びと保育者の関わり'),t('教育学（学前教育学）或心理学，检索早期发展、纵向追踪与教师教育','Education or Psychology · longitudinal child development and teacher education','教育学・心理学、発達の縦断研究と教員養成'),[46,198,189]],
+ [t('托育、家庭与儿童健康','Childcare, families and child health','保育・家庭と子どもの健康'),t('学前教育 045118 或公共卫生 1053，关注托育质量与家庭养育','Early Childhood Education 045118 or Public Health 1053','幼児教育 045118・公衆衛生 1053'),t('教育学或公共卫生与预防医学，检索儿童少年卫生、家庭环境与健康公平','Education or Public Health · child health and family environments','教育学・公衆衛生、子どもの健康と家庭環境'),[77,192,114]]]
+ };
+ return routes[name]||[]
+}
+const pathwayMap=new Map();
+for(const name of ['心理学','应用心理学','学前教育']){
+ for(const [kind,masters,doctorate,ids] of linkedPaths(name)){
+  for(const id of ids){
+   if(!pathwayMap.has(id))pathwayMap.set(id,[]);
+   pathwayMap.get(id).push({name,kind,masters,doctorate});
+   byCareer[id].keywords+=' '+[name,kind,masters,doctorate].join(' ');
+  }
+ }
+}
+function pathsForRole(j){
+ const routes=pathwayMap.get(j.id);
+ if(!routes)return '';
+ return '<h3>从本科专业看深造路径</h3><p class="caption">下列研究方向与工作内容相关，不代表岗位最低学历或报考资格。专业博士还要核对工作经历和招生对象。</p>'+routes.map(r=>'<details class="group" '+(r.name===majors[major]?.[0]||(!routes.some(x=>x.name===majors[major]?.[0])&&r===routes[0])?'open':'')+'><summary>'+r.name+' · '+r.kind+'</summary><p>硕士　'+r.masters+'</p><p>博士　'+r.doctorate+'</p></details>').join('')
+}
+function degreeCards(stage){
+ const rows=linkedPaths();
+ if(!rows.length)return '';
+ return '<div class="degreeRows">'+rows.map(r=>'<div><b>'+r[0]+'</b><p>'+r[stage+1]+'</p><small>工作举例 · '+r[3].map(id=>byCareer[id].name).join('、')+'</small></div>').join('')+'</div>'
+}
 function exampleJobs(){
+ const paths=linkedPaths();if(paths.length)return paths.flatMap(r=>r[3].map(i=>byCareer[i]));
  return (workExamples[majors[major]?.[0]]||[]).map(i=>byCareer[i])
 }
 function workPanel(local){
@@ -767,6 +827,19 @@ function workPanel(local){
   const desc=local?local.desc(j):j.task;
   return '<button type="button" class="workItem" data-jump="'+j.id+'"><small>'+esc(place)+'</small><strong>'+esc(title)+'</strong><span>'+esc(desc)+'</span><b>'+(local?local.link:esc(rules[j.rule][0])+' · 查看岗位要求')+' →</b></button>'
  };
+ const routes=linkedPaths();
+ if(routes.length){
+ const refs=[
+ ['教育部 · 研究生教育学科专业目录','https://fx.xwapp.moe.gov.cn/article/202209/63214de5f858056a22552341.html'],
+ ['北京师范大学 · 教育学硕士目录','https://yz.bnu.edu.cn/content/zyml/2026/ssxx_yxsm-004.html'],
+ ['教育与心理学院 · 硕士招生示例','https://ste.usx.edu.cn/info/1191/10295.htm'],
+ ['浙江大学 · 应用心理博士','https://psymap.zju.edu.cn/2025/1015/c63987a3092099/page.htm'],
+ ['喀什大学 · 教育博士','https://www.ksu.edu.cn/info/1031/33175.htm'],
+ ['上海师范大学 · 学前教育学博士目录','https://gr.shnu.edu.cn/zsgl/zsmlgl/zsmlbzcx_bs_wz1.aspx?id=130040105']];
+ return '<section id="majorJobs" aria-labelledby="workHeading"><h2 id="workHeading">'+t('想做哪类工作？硕博可以怎么选？','Explore work and graduate study','仕事から修士・博士の専攻を探す')+'</h2><p>'+t('按工作类型查看硕博专业和岗位。深造路径供选题参考，并非所有岗位都需要读博。','Open a work area to explore degrees and roles. A doctorate is optional for many roles.','仕事の種類ごとに進学先と職種を確認できます。博士号が必須とは限りません。')+'</p>'+
+ routes.map(([name,m,d,ids],i)=>'<details class="careerPath" '+(i?'':'open')+'><summary>'+name+'</summary><dl><dt>'+t('硕士','Master’s','修士')+'</dt><dd>'+m+'</dd><dt>'+t('博士','Doctorate','博士')+'</dt><dd>'+d+'</dd></dl><div class="workGrid">'+ids.map(id=>item(byCareer[id])).join('')+'</div></details>').join('')+
+ '<p class="pathNote">'+t('四位代码指一级学科或专业学位类别，六位代码为院校招生检索示例。研究主题不一定单独招生。跨考请查前置专业，专业博士另查工作经历及招生对象，任教和执业另核对资格。','Codes refer to mainland Chinese disciplines or programme examples. Verify prior degrees, experience, professional doctorate eligibility and licensing with each institution.','コードは中国本土の分野と募集例です。出願資格、実務経験、専門博士の募集対象、免許要件は各機関で確認してください。')+'</p><details class="studyRefs"><summary>'+t('查看学科目录和院校招生示例','Sources in Chinese','中国の専攻一覧・募集要項')+'</summary>'+refs.map(([label,url])=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>').join('')+'</details>'+(local?'':'<button class="btn secondary" data-related>筛选和对比相关职业 →</button>')+'</section>'
+ }
  return '<section id="majorJobs" aria-labelledby="workHeading"><h2 id="workHeading">'+t('读这个专业，能做哪些工作？','Where could this major take you?','この専攻から目指せる仕事は？')+'</h2><p>'+t('以下岗位与'+majors[major][0]+'的所学内容有关。部分岗位还需深造、考证或参加招录，请逐项核对学历、专业代码和执业要求。','These examples draw on your major. Check degree, licensing and recruitment requirements for each post.','専攻を生かせる仕事の例です。学歴・専攻・資格などの応募条件は募集要項で確認してください。')+'</p><div class="workGrid">'+rows.slice(0,3).map(item).join('')+'</div><details id="moreWork"><summary>'+t('再看 6 个岗位','6 more roles','ほかの6職種を見る')+'</summary><div class="workGrid">'+rows.slice(3).map(item).join('')+'</div></details>'+(local?'':'<button class="btn secondary" data-related>筛选和对比相关职业 →</button>')+'</section>'
 }
 function returnToWork(id){
@@ -788,7 +861,7 @@ return '<label for="major">01　选择你的本科专业</label><select id="majo
 }
 function stagePane(){
  let m=majors[major],ids=selectedFields();
- return '<section id="stages"><h2>02　'+m[0]+'</h2><div class="tabs">'+['硕士方向','博士方向'].map((s,i)=>'<button data-stage="'+i+'" aria-pressed="'+(level===i)+'" class="'+(i===level?'active':'')+'">'+s+'</button>').join('')+'</div><p>课题示例 · '+m[level+2]+'。</p><p class="caption">'+(level?'博士阶段可从研究问题出发，查找招生学科、导师及其近期论文。这里只列部分博士路径。':'先比较学术学位与专业学位的课程和实践安排。公共管理硕士（MPA）等项目另有工作年限要求。')+' 以下按研究内容列出可检索的学科和专业学位类别，卡片标题是研究领域。各校开设情况与报考限制不同。</p><div class="groups" style="align-items:start">'+ids.map(id=>{let g=groupMap[id];return '<details class="group"><summary><b>'+g.name+'</b><small>'+degreeNames(g,level)+'</small></summary>'+route(g,true,true)+'</details>'}).join('')+'</div></section>'
+ return '<section id="stages"><h2>02　'+m[0]+'</h2><div class="tabs">'+['硕士方向','博士方向'].map((s,i)=>'<button data-stage="'+i+'" aria-pressed="'+(level===i)+'" class="'+(i===level?'active':'')+'">'+s+'</button>').join('')+'</div>'+degreeCards(level)+'<p>课题示例 · '+m[level+2]+'。</p><p class="caption">'+(level?'博士阶段可从研究问题出发，查找招生学科、导师及其近期论文。这里只列部分博士路径。':'先比较学术学位与专业学位的课程和实践安排。公共管理硕士（MPA）等项目另有工作年限要求。')+' 以下按研究内容列出可检索的学科和专业学位类别，卡片标题是研究领域。各校开设情况与报考限制不同。</p><div class="groups" style="align-items:start">'+ids.map(id=>{let g=groupMap[id];return '<details class="group"><summary><b>'+g.name+'</b><small>'+degreeNames(g,level)+'</small></summary>'+route(g,true,true)+'</details>'}).join('')+'</div></section>'
 }
 function home(){
 jobMode=false;related=false;view='home';
