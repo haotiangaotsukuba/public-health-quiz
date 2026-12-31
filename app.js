@@ -609,9 +609,13 @@ function tray(){
  const pairs=chosen.map(i=>'<button data-pick="'+i+'" class="token" aria-label="移除 '+byCareer[i].name+'">'+byCareer[i].name+' ×</button>').join('');
  return '<div class="rack"><div class="racktop"><b>职业对比 · '+chosen.length+'/3</b><button class="btn" data-compare '+(chosen.length<2?'disabled':'')+'>查看对比</button></div><div class="tokens">'+pairs+'</div><small>'+(chosen.length===3?'已选满，点岗位名可移除。':chosen.length?'可切换筛选继续添加，选择保存在本机。':'选 2 至 3 个岗位，比较专业、日常工作和证书。')+'</small></div>'
 }
+function storePicks(ids){
+ chosen=ids.slice(0,3);
+ try{localStorage.setItem(trayKey,JSON.stringify(chosen))}catch{}
+}
 function changePick(n){
  if(chosen.includes(n))chosen=chosen.filter(i=>i!==n);else if(chosen.length<3)chosen.push(n);
- try{localStorage.setItem(trayKey,JSON.stringify(chosen))}catch{}
+ storePicks(chosen);
  byId('tray').innerHTML=tray();if(jobId<0)byId('floatCompare').innerHTML=quickTray();
  document.querySelectorAll('.pickjob').forEach(b=>{
  const j=byCareer[+b.dataset.pick],on=chosen.includes(j.id);
@@ -654,6 +658,9 @@ function quickTray(){return chosen.length?'<button data-up>已选 '+chosen.lengt
 document.addEventListener('click',e=>{if(e.target.closest('[data-up]'))byId('tray').scrollIntoView()});
 function jobCards(){
  const list=byCareer.map(j=>[j,rankJob(j)]).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+ const shortcut=byId('jumpJobs');
+ shortcut.textContent=list.length?'查看 '+list.length+' 个匹配方向 ↓':'暂无匹配 · 清除筛选';
+ shortcut.onclick=()=>{if(!list.length)return byId('clearJob').click();const target=byId('jobCount');target.tabIndex=-1;target.focus({preventScroll:true});target.parentElement.scrollIntoView({block:'start'})};
  byId('jobCount').textContent=list.length?(svcCats.includes(jobFilter)?jobFilter+' · ':'')+'找到 '+list.length+' 个方向':'当前组合没有匹配项。换一个方向，或点“清除筛选”重新选择。';
  byId('jobList').innerHTML=list.map(j=>'<article class="jobtile"><button class="choice career" data-career="'+j.id+'"><small>'+j.cat+' · '+rules[j.rule][0]+'</small><strong>'+j.name+' ↗</strong>'+politicalTag(j)+'<small>'+j.task+'</small><span class="unitline">'+j.units.filter(u=>u!=='学校').slice(0,3).join(' · ')+(j.units.length>3?' 等':'')+'</span>'+(related?'<span class="levelhint">'+relation(j)+'</span>':'')+'</button>'+toggleChip(j)+'</article>').join('');
  document.querySelectorAll('[data-career]').forEach(b=>b.onclick=()=>{jobId=Number(b.dataset.career);careerHome();byId('jobinfo').scrollIntoView()})
@@ -664,7 +671,7 @@ function categories(){
 }
 function careerHome(){
  jobMode=true;view='jobs';
- el.innerHTML='<section class="hero"><div><div class="eyebrow">公卫探索手册　/　职业篇</div><h1>进入公共卫生学院之后</h1>'+gateways()+'<p>先看单位，再选方向。这里有 '+careers.length+' 个职业与服务方向，可以并排比较。</p></div><div class="compass">'+art(2)+'</div></section>'+(jobId>=0?jobDetail(byCareer[jobId]):'<section id="jobHub"><h2>你想从事什么职业？</h2><div id="tray" aria-live="polite">'+tray()+'</div><input type="search" id="jobFind" aria-label="搜索职业或专业" placeholder="搜职业、专业、要求党员或党员优先…" value="'+esc(jobText)+'">'+unitPicker()+'<div class="toolsjob"><select id="certfilter" aria-label="按证书要求筛选">'+['',...new Set(byCareer.map(certType))].map(c=>'<option value="'+c+'" '+(certFilter===c?'selected':'')+'>'+(c||'全部证书要求')+'</option>').join('')+'</select>'+(aliases[major]?'<label><input type="checkbox" id="matching" '+(related?'checked':'')+'> 查看'+majors[major][0]+'相关岗位及转行选择</label>':'')+'</div><div class="caption" id="matchnote" '+(related?'':'hidden')+'>按本科名称和共同研究主题筛选，另保留跨专业转行选项。相关性仅供探索，请单独核对专业代码和岗位准入条件。</div><b class="joblabel">工作方向</b><div class="tabs" id="cats">'+categories().map(c=>'<button data-cat="'+c+'" class="'+(jobFilter===c?'active':'')+'">'+(c||'全部方向')+'</button>').join('')+'</div><div class="jobbar"><span id="jobCount" aria-live="polite"></span><button id="clearJob" class="headerlink">清除筛选</button></div><div class="groups" id="jobList"></div><div id="floatCompare">'+quickTray()+'</div></section>');
+ el.innerHTML='<section class="hero"><div><div class="eyebrow">公卫探索手册　/　职业篇</div><h1>进入公共卫生学院之后</h1>'+gateways()+'<p>先看单位，再选方向。这里有 '+careers.length+' 个职业与服务方向，可以并排比较。</p></div><div class="compass">'+art(2)+'</div></section>'+(jobId>=0?jobDetail(byCareer[jobId]):'<section id="jobHub"><h2>你想从事什么职业？</h2><div id="tray" aria-live="polite">'+tray()+'</div><input type="search" id="jobFind" aria-label="搜索职业或专业" placeholder="搜职业、专业、要求党员或党员优先…" value="'+esc(jobText)+'"><button id="jumpJobs"></button>'+unitPicker()+'<div class="toolsjob"><select id="certfilter" aria-label="按证书要求筛选">'+['',...new Set(byCareer.map(certType))].map(c=>'<option value="'+c+'" '+(certFilter===c?'selected':'')+'>'+(c||'全部证书要求')+'</option>').join('')+'</select>'+(aliases[major]?'<label><input type="checkbox" id="matching" '+(related?'checked':'')+'> 查看'+majors[major][0]+'相关岗位及转行选择</label>':'')+'</div><div class="caption" id="matchnote" '+(related?'':'hidden')+'>按本科名称和共同研究主题筛选，另保留跨专业转行选项。相关性仅供探索，请单独核对专业代码和岗位准入条件。</div><b class="joblabel">工作方向</b><div class="tabs" id="cats">'+categories().map(c=>'<button data-cat="'+c+'" class="'+(jobFilter===c?'active':'')+'">'+(c||'全部方向')+'</button>').join('')+'</div><div class="jobbar"><span id="jobCount" aria-live="polite"></span><button id="backFilters" class="headerlink">返回筛选 ↑</button><button id="clearJob" class="headerlink">清除筛选</button></div><div class="groups" id="jobList"></div><div id="floatCompare">'+quickTray()+'</div></section>');
  linkGate();
  if(jobId>=0){
  if(jobReturn)byId('backOrigin').onclick=()=>{jobReturn==='result'?result():home();scrollTop()};
@@ -673,6 +680,8 @@ function careerHome(){
  byId('certfilter').onchange=e=>{certFilter=e.target.value;jobCards()};
  if(aliases[major])byId('matching').onchange=e=>{related=e.target.checked;byId('matchnote').hidden=!related;jobCards()};
  byId('jobFind').oninput=e=>{jobText=e.target.value;jobCards()};
+ byId('jobFind').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();e.target.blur();byId('jobCount').parentElement.scrollIntoView()}};
+ byId('backFilters').onclick=()=>{byId('jobFind').focus({preventScroll:true});byId('jobFind').scrollIntoView({block:'center'})};
  document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{
  unit=b.dataset.unit;jobFilter=jobText=certFilter='';related=false;
  const top=b.getBoundingClientRect().top;careerHome();
@@ -717,10 +726,50 @@ document.querySelectorAll('[data-pool]').forEach(b=>b.onclick=()=>{
 });
 bindStage();initGuide();byId('startHero').onclick=()=>byId('choose').scrollIntoView({behavior:'smooth'});document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;home();byId('choose').scrollIntoView({block:'nearest'})});byId('start').onclick=()=>start(false);if(byId('resume'))byId('resume').onclick=()=>start(true)}
 function start(resume){if(!resume&&saved&&Object.keys(saved.answers||{}).length&&!confirm('开始新的测评将覆盖本机上次记录，确定继续吗？'))return;if(resume){if(majors[saved.major])major=saved.major;allFields=saved.allFields!==false;mode=saved.mode;answers=saved.answers||{};idx=Number(saved.idx)||0}else{answers={};idx=0}questions=buildQuestions(mode);idx=Math.max(0,Math.min(idx,questions.length-1));if(resume){const missing=questions.findIndex(q=>answers[q.id]===undefined);if(missing>=0&&missing<idx)idx=missing}saved=snapshot();persist();if(questions.every(q=>answers[q.id]!==undefined)&&resume)result();else quiz()}
-function quiz(){view='quiz';let q=questions[idx],done=questions.filter(q=>answers[q.id]!==undefined).length,percent=Math.round(done/questions.length*100);let isStyle=q.kind==='style';el.innerHTML='<div class="quiz"><div class="topbar"><span>'+(mode==='intro'?'本科入门':mode==='full'?'深入探索':'研究方向初探')+' · 第 '+(idx+1)+' / '+questions.length+' 题</span><span>已完成 '+percent+'%</span></div><div class="bar" role="progressbar" aria-valuenow="'+percent+'" aria-valuemin="0" aria-valuemax="100"><div class="fill" style="width:'+percent+'%"></div></div><div class="panel task">'+fieldScene(q)+'<div class="question-type">'+(mode==='intro'?'假设有人带你学习，你愿意尝试这项工作吗？':isStyle?'工作与研究方式偏好':'研究活动兴趣')+'</div><h1 class="question">'+esc(q.text)+'</h1><div class="answers" role="group" aria-label="请选择符合程度">'+opts.map((o,i)=>'<button class="answer '+(answers[q.id]===i?'selected':'')+'" aria-pressed="'+(answers[q.id]===i)+'" data-answer="'+i+'"><span class="circle">'+(i+1)+'</span><span>'+o+'</span></button>').join('')+'</div><div class="nav"><button class="btn secondary" id="prev" '+(idx===0?'disabled':'')+'>上一题</button><button class="btn" id="next" '+(answers[q.id]===undefined?'disabled':'')+'>'+(idx===questions.length-1?'查看报告':'下一题')+'</button></div></div><div class="topbar"><span>没有正确答案 · 可按数字键 1–5 选择</span><button class="headerlink" id="pause">保存并退出</button></div></div>';document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>select(Number(b.dataset.answer)));byId('prev').onclick=()=>{if(idx>0){idx--;persist();quiz();scrollTop()}};byId('next').onclick=next;byId('pause').onclick=()=>{persist();saved=snapshot();home();scrollTop()};scrollTop()}
-function select(v){answers[questions[idx].id]=v;persist();quiz()}
-function next(){if(answers[questions[idx].id]===undefined)return;if(idx<questions.length-1){idx++;persist();quiz()}else{const missing=questions.findIndex(q=>answers[q.id]===undefined);if(missing!==-1){idx=missing;quiz()}else result()}}
-document.addEventListener('keydown',e=>{if(view!=='quiz'||e.ctrlKey||e.metaKey||e.altKey)return;if(/^[1-5]$/.test(e.key)){e.preventDefault();select(Number(e.key)-1)}else if(e.key==='Enter'&&e.target===document.body){next()}});
+function quiz(){view='quiz';let q=questions[idx],done=questions.filter(q=>answers[q.id]!==undefined).length,percent=Math.round(done/questions.length*100);let isStyle=q.kind==='style';el.innerHTML='<div class="quiz"><div class="topbar"><span>'+(mode==='intro'?'本科入门':mode==='full'?'深入探索':'研究方向初探')+' · 第 '+(idx+1)+' / '+questions.length+' 题</span><span id="donePct">已完成 '+percent+'%</span></div><div class="bar" role="progressbar" aria-valuenow="'+percent+'" aria-valuemin="0" aria-valuemax="100"><div class="fill" style="width:'+percent+'%"></div></div><div class="panel task">'+fieldScene(q)+'<div class="question-type">'+(mode==='intro'?'假设有人带你学习，你愿意尝试这项工作吗？':isStyle?'工作与研究方式偏好':'研究活动兴趣')+'</div><h1 class="question">'+esc(q.text)+'</h1><div class="answers" role="group" aria-label="请选择符合程度">'+opts.map((o,i)=>'<button class="answer '+(answers[q.id]===i?'selected':'')+'" aria-pressed="'+(answers[q.id]===i)+'" data-answer="'+i+'"><span class="circle">'+(i+1)+'</span><span>'+o+'</span></button>').join('')+'</div><div class="nav"><button class="btn secondary" id="prev" '+(idx===0?'disabled':'')+'>上一题</button><button class="btn" id="next" '+(answers[q.id]===undefined?'disabled':'')+'>'+(idx===questions.length-1?'查看报告':'下一题')+'</button></div></div><div class="topbar"><span>没有正确答案 · 可按数字键 1–5 选择</span><button class="headerlink" id="pause">保存并退出</button></div></div>';document.querySelectorAll('[data-answer]').forEach(b=>b.onclick=()=>select(Number(b.dataset.answer)));byId('prev').onclick=()=>{if(idx>0){idx--;persist();quiz();scrollTop()}};byId('next').onclick=next;byId('pause').onclick=()=>{persist();saved=snapshot();home();scrollTop()};mountSheet();scrollTop()}
+function select(v){
+ const fresh=answers[questions[idx].id]===undefined;
+ answers[questions[idx].id]=v;persist();
+ el.querySelectorAll('.answer').forEach((b,i)=>{
+  b.classList.toggle('selected',v===i);b.setAttribute('aria-pressed',String(v===i))
+ });
+ byId('next').disabled=false;
+ if(fresh)updateProgress()
+}
+function updateProgress(){
+ const done=questions.filter(q=>answers[q.id]!==undefined).length;
+ const pct=Math.floor(done*100/questions.length);
+ const bar=el.querySelector('.quiz>.bar');
+ bar.setAttribute('aria-valuenow',pct);bar.querySelector('.fill').style.width=pct+'%';
+ const label=byId('donePct');if(label)label.textContent='已完成 '+pct+'%';
+ byId('openSheet').textContent=sheetText('答题卡','Questions','回答一覧')+' · '+done+' / '+questions.length;
+ const last=idx===questions.length-1;
+ byId('next').textContent=done===questions.length?sheetText('查看报告','Results','結果を見る'):last?sheetText('回到未答题','Unanswered','未回答へ'):sheetText('下一题','Next','次へ');
+}
+function sheetText(c,e,j){return ({en:e,ja:j})[document.documentElement.lang]||c}
+function mountSheet(){
+ const t=sheetText;
+ const nav=el.querySelector?.('.quiz .nav');
+ if(!nav?.insertAdjacentHTML)return;
+ nav.insertAdjacentHTML('beforebegin','<button id="openSheet" aria-haspopup="dialog"></button><dialog id="sheet" aria-labelledby="sheetTitle"><div class="sheetHead"><strong id="sheetTitle">'+t('答题卡','Questions','回答一覧')+'</strong><button id="closeSheet" aria-label="'+t('关闭','Close','閉じる')+'">×</button></div><div id="sheetBody"></div></dialog>');
+ updateProgress();
+ const dialog=byId('sheet');
+ byId('closeSheet').onclick=()=>dialog.close();
+ byId('openSheet').onclick=()=>{
+  const gap=questions.findIndex(q=>answers[q.id]===undefined);
+  const answered=t('已答','Answered','回答済み'),blank=t('未答','Unanswered','未回答');
+  byId('sheetBody').innerHTML='<p>✓ '+answered+'　○ '+blank+'</p><div class="sheetGrid">'+questions.map((q,i)=>{
+   const on=answers[q.id]!==undefined;
+   return '<button class="'+(on?'done':'')+'" data-index="'+i+'" aria-label="'+(i+1)+' · '+(on?answered:blank)+'" '+(i===idx?'aria-current="step"':'')+'><small aria-hidden="true">'+(on?'✓':'○')+'</small>'+(i+1)+'</button>'
+  }).join('')+'</div><button class="btn" id="jumpGap">'+(gap<0?t('查看报告','Results','結果を見る'):t('第一道未答题','First unanswered','最初の未回答へ')+' · '+(gap+1))+'</button>';
+  function jump(i){dialog.close();if(i<0){result();return}idx=i;persist();quiz();const title=el.querySelector('.question');title.tabIndex=-1;title.focus({preventScroll:true})}
+  byId('jumpGap').onclick=()=>jump(gap);
+  dialog.querySelectorAll('[data-index]').forEach(b=>b.onclick=()=>jump(+b.dataset.index));
+  dialog.showModal();dialog.querySelector('[aria-current]').scrollIntoView({block:'nearest'})
+ }
+}
+function next(){if(answers[questions[idx].id]===undefined)return;const gap=questions.findIndex(q=>answers[q.id]===undefined);if(gap<0)return result();idx=idx<questions.length-1?idx+1:gap;persist();quiz()}
+document.addEventListener('keydown',e=>{if(view!=='quiz'||byId('sheet')?.open||e.target?.matches?.('select,input,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;if(/^[1-5]$/.test(e.key)){e.preventDefault();select(Number(e.key)-1)}else if(e.key==='Enter'&&e.target===document.body){next()}});
 function avg(a){return a.reduce((s,n)=>s+n,0)/a.length}
 function calculate(){const pool=scopeFor();let st={};for(const s of pool.styles){let qs=questions.filter(q=>q.kind==='style'&&q.target===s[0]);st[s[0]]=avg(qs.map(q=>answers[q.id]*25))}let topics=pool.topics.map(d=>{let interest=avg(questions.filter(q=>q.kind==='topic'&&q.target===d.id).map(q=>answers[q.id]*25)),work=avg(d.styles.map(s=>st[s]));return {...d,interest,work,score:.75*interest+.25*work}}).sort((a,b)=>b.score-a.score);let groups=pool.groups.map(g=>({...g,score:avg(topics.filter(t=>t.group===g.id).map(t=>t.score)),top:topics.find(t=>t.group===g.id)})).sort((a,b)=>b.score-a.score);return {st,topics,groups}}
 function scoreline(label,val){return '<div class="scoreline"><div><div class="label">'+esc(label)+'</div><div class="bar"><div class="fill" style="width:'+val+'%"></div></div></div><div class="value">'+Math.round(val)+'</div></div>'}

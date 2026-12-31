@@ -82,8 +82,8 @@ function promptFor(q){
 }
 quiz=function(){
  view='quiz';let q=questions[idx],pct=Math.round(100*questions.filter(x=>answers[x.id]!==undefined).length/questions.length);
- el.innerHTML='<div class="quiz"><div class="topbar"><b>'+modes[['intro','quick','full'].indexOf(mode)]+' · '+(idx+1)+' / '+questions.length+'</b><button class="headerlink" id="pause">'+L('Save and exit','保存して戻る')+'</button></div><div class="bar"><div class="fill" style="width:'+pct+'%"></div></div><div class="panel task">'+fieldScene(q)+'<div class="question-type">'+L('How much does this sound like you?','あなたにどのくらい当てはまりますか？')+'</div><h1 class="question">'+promptFor(q)+'</h1><div class="answers">'+scale.map((s,i)=>'<button class="answer '+(answers[q.id]===i?'selected':'')+'" data-rate="'+i+'" aria-pressed="'+(answers[q.id]===i)+'"><span class="circle">'+(i+1)+'</span>'+s+'</button>').join('')+'</div><div class="nav"><button class="btn secondary" id="prev" '+(!idx?'disabled':'')+'>'+L('Back','前へ')+'</button><button class="btn" id="next" '+(answers[q.id]===undefined?'disabled':'')+'>'+(idx+1===questions.length?L('Results','結果を見る'):L('Next','次へ'))+'</button></div></div></div>';
- el.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>select(+b.dataset.rate));set('next',next);set('prev',()=>{if(idx>0){idx--;persist();quiz()}});set('pause',()=>{persist();go(landing)});scrollTop()
+ el.innerHTML='<div class="quiz"><div class="topbar"><b>'+modes[['intro','quick','full'].indexOf(mode)]+' · '+(idx+1)+' / '+questions.length+'</b><button class="headerlink" id="pause">'+L('Save and exit','保存して戻る')+'</button></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div class="fill" style="width:'+pct+'%"></div></div><div class="panel task">'+fieldScene(q)+'<div class="question-type">'+L('How much does this sound like you?','あなたにどのくらい当てはまりますか？')+'</div><h1 class="question">'+promptFor(q)+'</h1><div class="answers">'+scale.map((s,i)=>'<button class="answer '+(answers[q.id]===i?'selected':'')+'" data-rate="'+i+'" aria-pressed="'+(answers[q.id]===i)+'"><span class="circle">'+(i+1)+'</span>'+s+'</button>').join('')+'</div><div class="nav"><button class="btn secondary" id="prev" '+(!idx?'disabled':'')+'>'+L('Back','前へ')+'</button><button class="btn" id="next" '+(answers[q.id]===undefined?'disabled':'')+'>'+(idx+1===questions.length?L('Results','結果を見る'):L('Next','次へ'))+'</button></div></div></div>';
+ el.querySelectorAll('[data-rate]').forEach(b=>b.onclick=()=>select(+b.dataset.rate));set('next',next);set('prev',()=>{if(idx>0){idx--;persist();quiz()}});set('pause',()=>{persist();go(landing)});mountSheet();scrollTop()
 };
 result=function(){
  view='result';persist();let intro=mode==='intro',p=scopeFor(),r=intro?null:calculate(),list=intro?p.groups.map(g=>({...g,score:answers['intro'+g.id]*25})).sort((a,b)=>b.score-a.score):r.groups;
@@ -93,7 +93,7 @@ result=function(){
 };
 const marks=split('CPC membership required|CPC members preferred|Some postings','中国共産党員に限定|中国共産党員優先|一部の募集例');
 function jobsPage(){
- view='jobs';let list=[],picks=[];
+ view='jobs';let list=[],picks=chosen.slice();
  el.innerHTML='<div class="hero"><div><div class="eyebrow">'+B+'</div><h1>'+L('Where could you work?','どんな仕事がある？')+'</h1><p>'+caution+'</p>'+btn('home',A)+'</div><div class="compass">'+art(2)+'</div></div><div class="tools"><input type="search" id="find" placeholder="'+L('Search roles and topics','仕事・テーマを検索')+'"><select id="sector" aria-label="'+B+'"><option value="-1">'+L('All settings','すべての勤務先')+'</option>'+op(U.slice(0,13),-1)+'</select><select hidden id="school" aria-label="'+U[7]+'"><option value="-1">'+U[7]+'</option>'+op(U.slice(13),-1)+'</select></div><div class="toolrow" id="review"></div><p id="num"></p><div id="cards" class="groups"></div>';
  const card=j=>{
  let flag=politicalLabel(j.rule);
@@ -102,13 +102,17 @@ function jobsPage(){
  function show(){
  const q=byId('find').value.toLowerCase().trim(),u=+byId('sector').value,h=+byId('school').value;
  byId('school').hidden=u!==7;
- list=byCareer.filter(j=>(u===-1||j.units.includes(jobsUnits[u===7&&h>=0?h+13:u]))&&[J[j.id],j.name,j.keywords,...j.topics.map(topic)].join(' ').toLowerCase().includes(q)).sort((a,b)=>Number(isPhys(b))-Number(isPhys(a)));
+ const words=q.split(/\s+/),matches=text=>words.every(w=>text.includes(w));
+ list=byCareer.filter(j=>(u===-1||j.units.includes(jobsUnits[u===7&&h>=0?h+13:u]))&&matches([J[j.id],j.name,j.keywords,...j.topics.map(topic)].join(' ').toLowerCase())).sort((a,b)=>Number(isPhys(b))-Number(isPhys(a)));
  byId('num').textContent=list.length+L(' career paths · Open a title for details',' 件 · 職名を押すと詳細を表示');
  byId('cards').innerHTML=list.map(j=>'<article>'+card(j)+'<label><input type="checkbox" data-check="'+j.id+'" '+(picks.includes(j.id)?'checked':'')+'> '+L('Compare','比較する')+'</label></article>').join('');
  el.querySelectorAll('[data-check]').forEach(b=>b.onchange=()=>{let n=+b.dataset.check;picks=b.checked?[...picks,n]:picks.filter(i=>i!==n);review()});review()
  }
- function review(){byId('review').innerHTML=picks.length?btn('compare',L('Compare','比較')+' '+picks.length+' / 3')+btn('reset',L('Clear','解除')):'';el.querySelectorAll('[data-check]').forEach(b=>b.disabled=!b.checked&&picks.length>=3);
+ function review(){storePicks(picks);byId('review').innerHTML=picks.length?btn('compare',L('Compare','比較')+' '+picks.length+' / 3')+btn('reset',L('Clear','解除')):'';el.querySelectorAll('[data-check]').forEach(b=>b.disabled=!b.checked&&picks.length>=3);
  if(picks.length){
+ byId('compare').disabled=picks.length<2;
+ byId('review').insertAdjacentHTML('beforeend','<div class="tokens">'+picks.map(i=>'<button class="token" data-drop="'+i+'">'+J[i]+' ×</button>').join('')+'</div>');
+ el.querySelectorAll('[data-drop]').forEach(b=>b.onclick=()=>{picks=picks.filter(i=>i!==+b.dataset.drop);show()});
  set('reset',()=>{picks=[];show()});set('compare',()=>{byId('num').textContent=L('Comparing careers','職業の比較');byId('cards').innerHTML=picks.map(i=>card(byCareer[i]).replace('<details ','<details open ')).join('');byId('review').innerHTML=btn('back',L('Back to results','一覧に戻る'));set('back',show);byId('review').scrollIntoView()})
  }}
  byId('sector').onchange=()=>{byId('school').value='-1';show()};byId('school').onchange=show;byId('find').oninput=show;set('home',()=>go(landing));show()
