@@ -361,10 +361,47 @@ const partySource=proofLinks.push('https://www.gzjjjc.gov.cn/ljgzw/djfg/content/
 proofNames.push('驻村第一书记和工作队选派意见');
 rules.村队=['单位选派','党员优先。中央选派意见提出，工作队员应优先选派中共党员。'+assignReq+'具体选派条件看当地文件。',partySource,49];
 rules.村书=['单位选派','要求党员。按中央选派意见，驻村第一书记须是中共正式党员，具有 1 年以上党龄和 2 年以上工作经历。'+assignReq,partySource,49];
-function politicalLabel(rule){return rule==='村队'?'党员优先':rule==='村书'?'要求党员':''}
+const partyCases=new Map(),partyUnits=new Map();
+function caseRef(name,url){proofNames.push(name);return proofLinks.push(url)-1}
+function markCase(id,label,scope,example,ref){
+ const row=careers[id],key='case'+id, [kind,note,...links]=rules[row[3]];
+ partyCases.set(key,{label,scope});
+ rules[key]=[kind,example+' 仅举该次公告为例，具体看目标单位当年公告。'+note,ref,...links];
+ row[3]=key
+}
+const needMember='要求党员',preferMember='党员优先';
+const countyRef=caseRef('宣城公务员职位表 · 130037、130038','https://file.xuancheng.gov.cn/4/202401/202401038f2b4a0d6bf94c0e85f3cc4f47053f4b.pdf#page=5');
+markCase(142,needMember,'部分职位','郎溪县委办公室 2023 年综合文字岗（130037）不限专业，但要求中共党员。',countyRef);
+markCase(149,needMember,'部分职位','郎溪县委办公室 2023 年信息技术岗（130038）要求中共党员，且限电子信息类、计算机类。',countyRef);
+markCase(157,needMember,'部分高校','蚌埠医科大学 2026 年医学门类辅导员岗要求中共党员（含预备党员），另有硕士学位和住校要求。',caseRef('蚌埠医科大学 · 专职辅导员','https://rsc.bbmu.edu.cn/info/1077/4799.htm'));
+markCase(159,preferMember,'部分高校','华东师范大学 2026 年秋季本科生院教学管理岗列明中共党员优先，另要求硕士及以上和至少两年工作经历。',caseRef('华东师范大学 · 教学管理岗','https://jobs.ecnu.edu.cn/product/recruit/website/RecruitPostViewNew.jsp?FM_SYS_ID=hdsfdx_hr&postId=D4C846AF50054D50902EAAC97C660326&postTypeCode=3'));
+const westRef=caseRef('贵州师范学院 · 西部计划校选','https://tuanwei.gznc.edu.cn/info/1172/7844.htm');
+careers.forEach((r,i)=>{if(r[5]==='西部计划')markCase(i,preferMember,'部分高校校选','贵州师范学院 2023 年西部计划校内选拔将党员列为优先对象。这是学校推荐环节的做法，未单列本专项，不能据此判断全国招募条件。',westRef)});
+markCase(172,preferMember,'部分高校校选','中央财经大学第 29 届研支团同等条件下优先考虑中共党员（含预备党员）。',caseRef('中央财经大学 · 研支团选拔','https://youth.cufe.edu.cn/info/1002/5204.htm'));
+function addCase(name,category,unitName,kind,label,scope,ref,example,ids,task,ug,grad,pro,focus,skills,exercise){
+ const id=careers.length;
+ partyUnits.set(id,unitName);
+ rules['entry'+id]=[kind,'报名前核对学历、专业目录、工作经历及聘用方式。'];
+ put(category,name,'entry'+id,ids,task,ug,grad,pro,focus,skills,exercise);
+ markCase(id,label,scope,example,ref)
+}
+const grassroots='社区治理与党务',adminJobs='医院行政与党务';
+addCase('社区专职工作者',grassroots,'社区','社区招聘',preferMember,'部分地区',caseRef('南京建邺区 · 社区工作者岗位表','https://www.njjy.gov.cn/cszwgk/zdgk/202412/P020241207438778076437.pdf#page=1'),'南京市建邺区 2024 年社区工作者岗位将中共党员列为同等条件优先对象之一。',[84,123],'走访居民、登记服务需求并协调社区资源','社会工作、公共事业管理、预防医学等可关注不限专业岗位','社会学、公共管理学','社会工作、公共管理','社区参与与健康服务可及性','入户沟通、需求评估、服务转介','画一张独居老人助餐和就医资源地图。');
+addCase('社区党务工作人员',grassroots,'社区','社区招聘',needMember,'部分地区（仅正式党员）',caseRef('北京大兴区 · 社区党务岗','https://www.bjdx.gov.cn/bjsdxqrmzf/zwfw/rsxx/klzp/2252503/index.html'),'北京大兴区 2025 年社区党务人员岗须为中共正式党员，预备党员不符合该项条件。',[123,32],'组织支部活动、维护党务资料并协调志愿服务','公共事业管理、社会工作等，核对属地要求',pm,mpa,'社区动员与居民参与','会议记录、活动组织、材料归档','为社区健康志愿服务拟一份分工表。');
+addCase('医院团委行政人员',adminJobs,'事业单位','医院招聘',preferMember,'部分医院',caseRef('吉林大学白求恩第一医院 · 团委招聘','https://jdjyw.jlu.edu.cn/portal/recruit/details?id=3c9cf64c7b8a4709b0c7b6ea950280eb'),'吉林大学白求恩第一医院团委行政岗中共党员优先，属编外合同岗，另有硕士及专业限制。',[34,123],'组织青年职工活动、志愿服务和公益科普','管理学、医学等，须查具体专业','公共管理学、社会学','公共管理、社会工作','医院志愿服务与健康传播','活动策划、志愿者培训','为门诊导诊志愿者设计岗前培训。');
+addCase('医学实验室运营管理', '科研管理与支持','事业单位','科研平台招聘',preferMember,'部分平台',caseRef('湖北时珍实验室 · 管理岗','https://hbsz.hbucm.edu.cn/info/1081/26586.htm'),'湖北时珍实验室 2025 年管理岗中共党员优先，另要求硕士及以上和三年及以上相关经历。该条件只对应管理岗。',[62,43],'协调科研平台建设、预算、采购及综合事务','卫生检验与检疫、公共事业管理等相关背景',pm,mpa,'科研组织管理与资源配置','预算编制、项目进度管理','制作一份共享仪器预约和成本统计表。');
+const hospitalRef=caseRef('复旦大学附属儿科医院 · 中层竞聘岗位表','https://ch.shmu.edu.cn/upload/20190313/20190313193729_524.pdf#page=9');
+for(const [dept,task,focus,exercise,topic] of [
+ ['党委办公室','统筹党委会议、文稿与决议跟进','医院治理与政策执行','根据公开医院年报拟一页议题简报。',36],
+ ['组织部','协调干部培养、组织建设与人才考核','卫生人力规划','设计一份科室后备人才培养需求问卷。',62],
+ ['纪检监察办公室','开展廉洁教育、风险排查和监督协调','医院内部监督与合规','用模拟采购流程梳理利益冲突申报节点。',78],
+ ['宣传办公室','统筹医院新闻、公众沟通与健康科普','健康传播效果评价','将一篇研究摘要改写成患者看得懂的科普稿。',34],
+ ['人力资源部','统筹岗位配置、员工培训与绩效评价','卫生人力与员工健康','用虚拟数据分析不同科室人员流动情况。',86]
+])addCase('医院'+dept+'（中层竞聘）',adminJobs,'事业单位','在职发展路径',needMember,'部分医院中层',hospitalRef,'复旦大学附属儿科医院 2019 年'+dept+'中层竞聘要求中共党员、中级及以上职称。此例供了解在职发展路径，不适用于普通科员或应届生招聘。',[topic,37],task,'公共事业管理、预防医学等可了解，先积累医院工作经历','公共管理学、公共卫生与预防医学','公共管理、公共卫生',focus,'政策解读、跨科室协作、专题报告',exercise);
+function politicalLabel(rule){return partyCases.get(rule)?.label||(rule==='村队'?preferMember:rule==='村书'?needMember:'')}
 function politicalTag(j){
- const label=politicalLabel(j.rule);
- return label?'<span class="partyflag '+(j.rule==='村队'?'pref':'must')+'">'+label+'</span>':''
+ const label=politicalLabel(j.rule),scope=partyCases.get(j.rule)?.scope;
+ return label?'<span class="partyflag '+(label===preferMember?'pref':'must')+'">'+(scope?scope+' · ':'')+label+'</span>':''
 }
 function serviceInfo(j){
  const sv=svcMap.get(j.id);
@@ -378,6 +415,7 @@ function serviceDetail(j){
 const unitGroups=['公务员','事业单位','社区','民营企业','外企','国企','社会组织／NGO','学校','民营医院'];
 let unit='';
 function classify(id,r){
+ if(partyUnits.has(id))return [partyUnits.get(id)];
  if(svcMap.has(id))return [svcMap.get(id).unit];
  const cat=r[5],name=r[0],u=[];
  if(cat===off||cat===general)return ['公务员'];
@@ -405,6 +443,7 @@ function classify(id,r){
 const unitList=[...unitGroups,'律师事务所','中小学',baseSvc,defSvc];
 const isPhys=j=>j.rule==='医'||j.cat===hospCat;
 function unitHint(j){
+ if(partyUnits.has(j.id))return j.cat===grassroots?'社区招录需核对属地、户籍和合同条件。社区工作者与机构社工岗位分开招聘。':'单位性质与个人编制分开核对。先分清公开招聘、合同聘用和中层竞聘。';
  if(svcMap.has(j.id))return rules[j.rule][0];
  if(j.cat===cdc)return '疾控中心属于事业单位。查事业单位招聘公告和岗位表，区分编制内、合同聘用和项目用工。';
  if(j.cat===off)return '查国考或省考机关职位表。以下为工作方向示例，具体部门、招录专业和职位名称按当年公告核对。';
@@ -530,7 +569,7 @@ function categories(){
 }
 function careerHome(){
  jobMode=true;view='jobs';
- el.innerHTML='<section class="hero"><div><div class="eyebrow">PUBLIC HEALTH · CAREER EXPLORATION</div><h1>进入公共卫生学院之后</h1>'+gateways()+'<p>先看单位，再选方向。这里有 '+careers.length+' 个职业与服务方向，可以并排比较。</p></div><div class="compass">'+compass()+'</div></section>'+(jobId>=0?jobDetail(byCareer[jobId]):'<section id="jobHub"><h2>你想从事什么职业？</h2><div id="tray" aria-live="polite">'+tray()+'</div><input type="search" id="jobFind" aria-label="搜索职业或专业" placeholder="搜公卫医师、支教、支医、驻村、参军…" value="'+esc(jobText)+'">'+unitPicker()+'<div class="toolsjob"><select id="certfilter" aria-label="按证书要求筛选">'+['',...new Set(byCareer.map(certType))].map(c=>'<option value="'+c+'" '+(certFilter===c?'selected':'')+'>'+(c||'全部证书要求')+'</option>').join('')+'</select>'+(aliases[major]?'<label><input type="checkbox" id="matching" '+(related?'checked':'')+'> 查看'+majors[major][0]+'相关岗位及转行选择</label>':'')+'</div><div class="caption" id="matchnote" '+(related?'':'hidden')+'>按本科名称和共同研究主题筛选，另保留跨专业转行选项。相关性仅供探索，请单独核对专业代码和岗位准入条件。</div><b class="joblabel">工作方向</b><div class="tabs" id="cats">'+categories().map(c=>'<button data-cat="'+c+'" class="'+(jobFilter===c?'active':'')+'">'+(c||'全部方向')+'</button>').join('')+'</div><div class="jobbar"><span id="jobCount" aria-live="polite"></span><button id="clearJob" class="headerlink">清除筛选</button></div><div class="groups" id="jobList"></div><div id="floatCompare">'+quickTray()+'</div></section>');
+ el.innerHTML='<section class="hero"><div><div class="eyebrow">PUBLIC HEALTH · CAREER EXPLORATION</div><h1>进入公共卫生学院之后</h1>'+gateways()+'<p>先看单位，再选方向。这里有 '+careers.length+' 个职业与服务方向，可以并排比较。</p></div><div class="compass">'+compass()+'</div></section>'+(jobId>=0?jobDetail(byCareer[jobId]):'<section id="jobHub"><h2>你想从事什么职业？</h2><div id="tray" aria-live="polite">'+tray()+'</div><input type="search" id="jobFind" aria-label="搜索职业或专业" placeholder="搜职业、专业、要求党员或党员优先…" value="'+esc(jobText)+'">'+unitPicker()+'<div class="toolsjob"><select id="certfilter" aria-label="按证书要求筛选">'+['',...new Set(byCareer.map(certType))].map(c=>'<option value="'+c+'" '+(certFilter===c?'selected':'')+'>'+(c||'全部证书要求')+'</option>').join('')+'</select>'+(aliases[major]?'<label><input type="checkbox" id="matching" '+(related?'checked':'')+'> 查看'+majors[major][0]+'相关岗位及转行选择</label>':'')+'</div><div class="caption" id="matchnote" '+(related?'':'hidden')+'>按本科名称和共同研究主题筛选，另保留跨专业转行选项。相关性仅供探索，请单独核对专业代码和岗位准入条件。</div><b class="joblabel">工作方向</b><div class="tabs" id="cats">'+categories().map(c=>'<button data-cat="'+c+'" class="'+(jobFilter===c?'active':'')+'">'+(c||'全部方向')+'</button>').join('')+'</div><div class="jobbar"><span id="jobCount" aria-live="polite"></span><button id="clearJob" class="headerlink">清除筛选</button></div><div class="groups" id="jobList"></div><div id="floatCompare">'+quickTray()+'</div></section>');
  linkGate();
  if(jobId>=0){
  if(jobReturn)byId('backOrigin').onclick=()=>{jobReturn==='result'?result():home();scrollTop()};
