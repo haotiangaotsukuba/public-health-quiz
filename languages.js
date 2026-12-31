@@ -67,8 +67,9 @@ function catalogue(){
  byId('findPath').oninput=show;show()
 }
 function studyPage(){
+ const paths=workPanel({title:j=>J[j.id],place:j=>j.units.slice(0,2).map(u=>U[jobsUnits.indexOf(u)]).join(' · '),desc:j=>j.topics.length?L('Related topic: ','関連テーマ　')+topic(j.topics[0]):L('Check the position code and degree requirements.','募集区分と専攻の要件を確認してください。'),link:L('Role details','仕事の詳細')});
  view='home';const p=scopeFor(),n=p.topics.length+p.styles.length;
- el.innerHTML='<section class="hero"><div><div class="eyebrow">'+study+'</div><h1>'+M[major]+'</h1><select id="major" aria-label="'+A+'">'+op(M,major)+'</select><div class="tabs">'+[L('Related fields','専攻関連分野'),all].map((t,i)=>'<button data-range="'+i+'" class="'+(p.broad===!!i?'active':'')+'">'+t+'</button>').join('')+'</div></div><div class="compass">'+art(majorScenes[major])+'</div></section><div class="metric-row">'+[p.groups.length,p.topics.length,p.styles.length].map((v,i)=>'<div class="metric"><strong>'+v+'</strong><span>'+split('Fields|Research topics|Work styles','分野|研究テーマ|作業スタイル')[i]+'</span></div>').join('')+'</div><h2>'+L('Choose a quiz','診断を選ぶ')+'</h2><div class="modes">'+modes.map((t,i)=>'<button data-test="'+i+'" class="choice"><strong>'+t+' →</strong><small>'+[p.groups.length,n,n*2][i]+L(' questions',' 問')+'</small></button>').join('')+'</div><div class="toolrow">'+btn('toJobs',B)+'</div><h2>'+L('Master’s and doctoral research','修士・博士の研究テーマ')+'</h2><p>'+caution+'</p><div class="groups">'+p.groups.map(block).join('')+'</div>';
+ el.innerHTML='<section class="hero"><div><div class="eyebrow">'+study+'</div><h1>'+M[major]+'</h1><select id="major" aria-label="'+A+'">'+op(M,major)+'</select><div class="tabs">'+[L('Related fields','専攻関連分野'),all].map((t,i)=>'<button data-range="'+i+'" class="'+(p.broad===!!i?'active':'')+'">'+t+'</button>').join('')+'</div></div><div class="compass">'+art(majorScenes[major])+'</div></section>'+paths+'<div class="metric-row">'+[p.groups.length,p.topics.length,p.styles.length].map((v,i)=>'<div class="metric"><strong>'+v+'</strong><span>'+split('Fields|Research topics|Work styles','分野|研究テーマ|作業スタイル')[i]+'</span></div>').join('')+'</div><h2>'+L('Choose a quiz','診断を選ぶ')+'</h2><div class="modes">'+modes.map((t,i)=>'<button data-test="'+i+'" class="choice"><strong>'+t+' →</strong><small>'+[p.groups.length,n,n*2][i]+L(' questions',' 問')+'</small></button>').join('')+'</div><div class="toolrow">'+btn('toJobs',B)+'</div><h2>'+L('Master’s and doctoral research','修士・博士の研究テーマ')+'</h2><p>'+caution+'</p><div class="groups">'+p.groups.map(block).join('')+'</div>';
  byId('major').onchange=()=>{major=+byId('major').value;allFields=false;studyPage()};
  if(major===M.length-1)el.querySelector('[data-range="0"]').hidden=true;
  el.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{allFields=!!+b.dataset.range;studyPage()});
@@ -118,6 +119,8 @@ function jobsPage(){
  }}
  byId('sector').onchange=()=>{byId('school').value='-1';show()};byId('school').onchange=show;byId('find').oninput=show;set('home',()=>go(landing));show()
 }
-el.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(b){e.stopPropagation();const i=+b.dataset.jump;jobsPage();byId('find').value=J[i];byId('find').oninput();byId('cards').querySelector('details').open=true;scrollTop()}});
+el.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(b){e.stopPropagation();const i=+b.dataset.jump,fromMajor=b.closest('#majorJobs');jobsPage();byId('find').value=J[i];byId('find').oninput();const details=Array.from(byId('cards').querySelectorAll('article')).find(a=>a.querySelector('input')?.dataset.check===String(i))?.querySelector('details');if(details)details.open=true;
+ if(fromMajor){byId('home').textContent='← '+M[major];set('home',()=>{studyPage();returnToWork(i)})}
+ scrollTop()}});
 landing();restore(studyPage,jobsPage,catalogue)
 })();
