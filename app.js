@@ -7,7 +7,7 @@ function route(g,topics=true,stage=false){
 function catalog(){return '<section id="catalog"><h2>全部升学与职业方向</h2><p>可以直接查专业、研究主题或岗位，也可以展开卡片看日常工作。检索词包括学科、专业学位和研究方向，并非每所学校都以这些名称招生。</p><input type="search" id="findPath" placeholder="试试养老、医保、社工、动物或统计" aria-label="搜索方向与工作"><div class="tabs" id="scope"></div><p id="found" aria-live="polite"></p><div class="groups" id="listPaths" style="align-items:start"></div></section>'}
 function initGuide(){let scope=0;const show=()=>{
 let term=byId('findPath').value.trim().toLowerCase();const list=GROUPS.filter((g,i)=>(!scope||(scope===1?i<26:i>=26))&&[g.name,g.code,degreeNames(g,false),degreeNames(g,true),...g.route,...DIRECTIONS.filter(d=>d.group===g.id).flatMap(d=>[d.name,d.en,d.venues,d.methods,...d.items])].join(' ').toLowerCase().includes(term));
-byId('found').textContent=list.length?'找到 '+list.length+' 个领域':'没有匹配项，请缩短关键词或切换到全部。';
+byId('found').textContent=list.length?(svcCats.includes(jobFilter)?jobFilter+' · ':'')+'找到 '+list.length+' 个领域':'没有匹配项，请缩短关键词或切换到全部。';
 byId('listPaths').innerHTML=list.map(g=>'<details class="group"><summary><b>'+g.name+'</b><small>'+g.code+'</small><p>'+g.route[2]+'</p></summary>'+route(g).replace('<strong>日常任务</strong><p>'+g.route[2]+'。</p>','')+'</details>').join('');
 byId('scope').innerHTML=['全部','公共卫生及交叉领域','相邻学科与职业路径'].map((t,i)=>'<button data-scope="'+i+'" class="'+(scope===i?'active':'')+'">'+t+'</button>').join('');
 document.querySelectorAll('[data-scope]').forEach(b=>b.onclick=()=>{scope=+b.dataset.scope;show()})};
@@ -416,7 +416,7 @@ function unitHint(j){
 }
 
 function unitPicker(){
- return '<section class="units"><b>单位类型、工作场景与服务项目</b><div class="tabs">'+['',...unitList].map(u=>unitBtn(u)).join('')+'</div><b>学校层次与办学性质</b><div class="tabs">'+schools.map(unitBtn).join('')+'</div><div class="caption" id="unitsInfo">'+unitText()+'</div></section>'
+ return '<section class="units"><b>单位类型、工作场景与服务项目</b><div class="tabs">'+['',...unitList].map(u=>unitBtn(u)).join('')+'</div>'+(unit==='学校'||schools.includes(unit)?'<b>学校层次与办学性质</b><div class="tabs">'+schools.map(unitBtn).join('')+'</div>':'')+'<div class="caption"  id="unitsInfo">'+unitText()+'</div></section>'
 }
 function unitText(){
  if(unit===baseSvc)return '西部计划、三支一扶、研支团和特岗教师的渠道不同。驻村工作队与第一书记通常由单位选派。';
@@ -505,9 +505,17 @@ document.addEventListener('click',e=>{
 });
 
 function gateways(){
-return '<div class="gate"><button id="viaMajor" aria-pressed="'+!jobMode+'">从本科专业出发</button><button id="viaJob" aria-pressed="'+jobMode+'">从目标职业倒推</button></div>'
+const direct=[4,0,1,2,3,5].map(i=>'<button type="button" data-service="'+i+'" style="background:#24554d;color:#fff;border:1px solid #80ab9c;border-radius:12px;padding:9px 1px;font-size:clamp(12px,3.6vw,15px);font-weight:600;margin:0">'+svcCats[i]+'</button>').join('');
+
+return '<div class="gate"><button id="viaMajor" aria-pressed="'+!jobMode+'">从本科专业出发</button><button id="viaJob" aria-pressed="'+jobMode+'">从目标职业倒推</button></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:460px;margin-bottom:14px" role="group" aria-label="服役与基层项目直达">'+direct+'</div>'
 }
 function linkGate(){
+ document.querySelectorAll('[data-service]').forEach(b=>b.onclick=()=>{
+ const i=Number(b.dataset.service);
+ jobReturn=jobText=certFilter='';related=false;jobId=-1;unit=i<4?baseSvc:defSvc;jobFilter=svcCats[i];
+ careerHome();byId('jobCount').scrollIntoView({block:'start'});
+ });
+
  byId('viaMajor').onclick=()=>{jobMode=false;home();scrollTop()};
  byId('viaJob').onclick=()=>{jobReturn='';jobId=-1;careerHome();scrollTop()}
 }
@@ -520,7 +528,7 @@ function quickTray(){return chosen.length?'<button data-up>已选 '+chosen.lengt
 document.addEventListener('click',e=>{if(e.target.closest('[data-up]'))byId('tray').scrollIntoView()});
 function jobCards(){
  const list=byCareer.map(j=>[j,rankJob(j)]).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
- byId('jobCount').textContent=list.length?'找到 '+list.length+' 个方向':'当前组合没有匹配项。换一个方向，或点“清除筛选”重新选择。';
+ byId('jobCount').textContent=list.length?(svcCats.includes(jobFilter)?jobFilter+' · ':'')+'找到 '+list.length+' 个方向':'当前组合没有匹配项。换一个方向，或点“清除筛选”重新选择。';
  byId('jobList').innerHTML=list.map(j=>'<article class="jobtile"><button class="choice career" data-career="'+j.id+'"><small>'+j.cat+' · '+rules[j.rule][0]+'</small><strong>'+j.name+' ↗</strong>'+politicalTag(j)+'<small>'+j.task+'</small><span class="unitline">'+j.units.filter(u=>u!=='学校').slice(0,3).join(' · ')+(j.units.length>3?' 等':'')+'</span>'+(related?'<span class="levelhint">'+relation(j)+'</span>':'')+'</button>'+toggleChip(j)+'</article>').join('');
  document.querySelectorAll('[data-career]').forEach(b=>b.onclick=()=>{jobId=Number(b.dataset.career);careerHome();byId('jobinfo').scrollIntoView()})
 }
