@@ -123,9 +123,9 @@ try{
 }catch{}
 function cqSave(){try{sessionStorage.setItem(cqKey,JSON.stringify({a:cqAnswers,i:cqIndex,done:cqFinished}))}catch{}}
 function cqReset(){cqIndex=0;cqAnswers=[];cqFinished=false;try{sessionStorage.removeItem(cqKey)}catch{}}
-function cqButton(){
+function cqButton(coverMode=false){
  const t=sheetText;
- return '<button type="button" class="btn cqLaunch" data-cq="open">'+(cqFinished?t('职业测评 · 查看结果','Career quiz · Results','職業診断 · 結果'):cqAnswers.length?t('继续职业测评','Resume career quiz','職業診断を続ける'):t('职业测评','Career quiz','職業診断'))+' →</button>'
+ return '<button type="button" class="btn'+(coverMode?'':' cqLaunch')+'" data-cq="open"><span>'+(cqFinished?t('职业测评 · 查看结果','Career quiz · Results','職業診断 · 結果'):cqAnswers.length?t('继续职业测评','Resume career quiz','職業診断を続ける'):t('职业测评','Career quiz','職業診断'))+'</span><span aria-hidden="true">→</span></button>'
 }
 function cqText(row,n){return sheetText(row[n],row[n+2],row[n+4])}
 function cqRender(){
@@ -167,9 +167,10 @@ function cqAction(b){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cq]');if(b)cqAction(b)});
 
 let interestNames=null;
-function quizLinks(){
+function quizLinks(a,b){
  const t=sheetText;
- return '<div class="quizLinks"><button class="btn" type="button" data-interest>'+t('兴趣测评','Interest quiz','興味診断')+' →</button>'+cqButton()+'</div>'
+ const entry=(attr,name)=>'<button type="button" class="btn" '+attr+'><span>'+esc(name)+'</span><span aria-hidden="true">→</span></button>';
+ return '<div class="'+(a?'homeActions':'quizLinks')+'">'+entry('data-interest',t('兴趣测评','Interest quiz','興味診断'))+cqButton(!!a)+(a?entry('id="viaMajor"',a)+entry('id="viaJob"',b):'')+'</div>'
 }
 function interestMenu(){
  view='interest';
@@ -191,7 +192,7 @@ function interestMenu(){
 document.addEventListener('click',e=>{if(e.target.closest('[data-interest]'))interestMenu()});
 
 function cover(kicker,line,question,desc,a,b,extra=''){
- return '<section class="cover"><div class="titleblock"><div class="kicker">'+kicker+'</div><h1>'+line+'<br><em>'+question+'</em></h1></div>'+duo+'<div class="openbook"><p>'+desc+'</p>'+quizLinks()+'<div class="routes"><button id="viaMajor">'+a+' <span>→</span></button><button id="viaJob">'+b+' <span>→</span></button></div>'+extra+'</div></section>'
+ return '<section class="cover"><div class="titleblock"><div class="kicker">'+kicker+'</div><h1>'+line+'<br><em>'+question+'</em></h1></div>'+duo+'<div class="openbook"><p>'+desc+'</p>'+quizLinks(a,b)+extra+'</div></section>'
 }
 let expanded=false;
 function cnCover(){
