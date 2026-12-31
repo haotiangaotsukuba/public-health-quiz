@@ -402,7 +402,7 @@ function classify(id,r){
  if(id===45)u.push('中小学');
  return [...new Set(u)]
 }
-const unitList=[baseSvc,defSvc,...unitGroups,'律师事务所','中小学'];
+const unitList=[...unitGroups,'律师事务所','中小学',baseSvc,defSvc];
 const isPhys=j=>j.rule==='医'||j.cat===hospCat;
 function unitHint(j){
  if(svcMap.has(j.id))return rules[j.rule][0];
@@ -505,17 +505,9 @@ document.addEventListener('click',e=>{
 });
 
 function gateways(){
-const direct=[4,0,1,2,3,5].map(i=>'<button type="button" data-service="'+i+'" style="background:#24554d;color:#fff;border:1px solid #80ab9c;border-radius:12px;padding:9px 1px;font-size:clamp(12px,3.6vw,15px);font-weight:600;margin:0">'+svcCats[i]+'</button>').join('');
-
-return '<div class="gate"><button id="viaMajor" aria-pressed="'+!jobMode+'">从本科专业出发</button><button id="viaJob" aria-pressed="'+jobMode+'">从目标职业倒推</button></div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:460px;margin-bottom:14px" role="group" aria-label="服役与基层项目直达">'+direct+'</div>'
+return '<div class="gate"><button id="viaMajor" aria-pressed="'+!jobMode+'">从本科专业出发</button><button id="viaJob" aria-pressed="'+jobMode+'">从目标职业倒推</button></div>'
 }
 function linkGate(){
- document.querySelectorAll('[data-service]').forEach(b=>b.onclick=()=>{
- const i=Number(b.dataset.service);
- jobReturn=jobText=certFilter='';related=false;jobId=-1;unit=i<4?baseSvc:defSvc;jobFilter=svcCats[i];
- careerHome();byId('jobCount').scrollIntoView({block:'start'});
- });
-
  byId('viaMajor').onclick=()=>{jobMode=false;home();scrollTop()};
  byId('viaJob').onclick=()=>{jobReturn='';jobId=-1;careerHome();scrollTop()}
 }
