@@ -407,12 +407,24 @@ function memberGuide(u){
  if(u===defSvc)return '政治考核与党员优先是两回事。应征看当地当批征集办法，军士、军官和文职分别查对应招录公告及岗位表。';
  return ''
 }
+function experienceScope(units){
+ if(units.includes('公务员')||units.includes(defSvc))return '经验判断';
+ if(units.includes('事业单位'))return units.length===1?'经验判断':'事业单位岗经验判断';
+ return ''
+}
+function experienceFor(j){
+ if(politicalLabel(j.rule))return '';
+ if(unit&& !['公务员','事业单位',defSvc,'学校',...schools.filter(s=>s.startsWith('公办'))].includes(unit))return '';
+ return experienceScope(j.units)
+}
 function guideFor(j){
  const tip=memberGuide(j.units.find(u=>['公务员','事业单位',defSvc].includes(u)));
- return tip&&!politicalLabel(j.rule)?'<p class="caption">'+tip+'</p>':''
+ return tip&&experienceFor(j)?'<p class="caption">“党员优先”为作者对体制内择业的经验判断，不代表该岗位有加分或优先录用政策。'+tip+'</p>':''
 }
 function politicalLabel(rule){return partyCases.get(rule)?.label||(rule==='村队'?preferMember:rule==='村书'?needMember:'')}
 function politicalTag(j){
+ const experience=experienceFor(j);
+ if(experience)return '<span class="partyflag pref" style="border-style:dashed">'+experience+' · 党员优先</span>';
  const label=politicalLabel(j.rule),scope=partyCases.get(j.rule)?.scope;
  return label?'<span class="partyflag '+(label===preferMember?'pref':'must')+'">'+(scope?scope+' · ':'')+label+'</span>':''
 }
@@ -468,7 +480,7 @@ function unitHint(j){
 }
 
 function unitPicker(){
- return '<section class="units"><b>单位类型、工作场景与服务项目</b><div class="tabs">'+['',...unitList].map(u=>unitBtn(u)).join('')+'</div>'+(unit==='学校'||schools.includes(unit)?'<b>学校层次与办学性质</b><div class="tabs">'+schools.map(unitBtn).join('')+'</div>':'')+'<div class="caption"  id="unitsInfo">'+unitText()+(memberGuide(unit)?'<p>'+memberGuide(unit)+'</p>':'')+'</div></section>'
+ return '<section class="units"><b>单位类型、工作场景与服务项目</b><div class="tabs">'+['',...unitList].map(u=>unitBtn(u)).join('')+'</div>'+(unit==='学校'||schools.includes(unit)?'<b>学校层次与办学性质</b><div class="tabs">'+schools.map(unitBtn).join('')+'</div>':'')+'<div class="caption"  id="unitsInfo">'+unitText()+(memberGuide(unit)?'<p>虚线标识为作者的择业经验判断，不代表招录政策。'+memberGuide(unit)+'</p>':'')+'</div></section>'
 }
 function unitText(){
  if(unit===baseSvc)return '西部计划、三支一扶、研支团和特岗教师的渠道不同。驻村工作队与第一书记通常由单位选派。';
@@ -514,6 +526,7 @@ function rankJob(j){
  if((unit&&!j.units.includes(unit))||(related&&!rel)||(jobFilter&&(jobFilter===phys?!isPhys(j):j.cat!==jobFilter))||(certFilter&&certType(j)!==certFilter))return -1;
  let score=related&&rel==='列有相关本科背景'?10:0;
  for(let word of jobText.trim().toLowerCase().split(/\s+/).filter(Boolean)){
+ if(experienceFor(j)&&['党员优先','党员','经验判断'].includes(word)){score++;continue}
  const choices=[word,word.replace('公共卫生医师','公卫医师').replace('儿童保健科','儿保科').replace('公共卫生科','公卫科').replace('医院感染管理科','院感科')];if(Object.prototype.hasOwnProperty.call(extraWords,word))choices.push(extraWords[word]);
  const rank=Math.max(...choices.map(t=>j.name.toLowerCase().includes(t)?8:j.ug.includes(t)?5:j.task.toLowerCase().includes(t)?3:j.keywords.includes(t)?1:0));
  if(!rank)return -1;score+=rank
