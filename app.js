@@ -144,15 +144,228 @@ coding('数据工程师','将不同来源的数据整理为可重复更新的数
 addRole('律师（医疗纠纷与卫生法方向）','律师','梳理案件材料、检索法律依据，在取得执业许可后依法提供法律服务',[77,133],'法学或符合当年法考条件的非法学背景','法学','法律（非法学等，按本科专业核对）','医事法、侵权责任、卫生行政法、个人信息保护','法律检索、证据分析、法律文书与沟通','用公开匿名案例制作事实时间线，区分医学事实、证据与法律争点。','医疗律师 法考 法律职业资格 律所 医疗损害 医疗纠纷');
 addRole('医药企业法务与合规专员','合规','审阅业务流程和合同，识别医药推广、研究合作中的合规问题',[77,138,133],'法学、药学、公共卫生等，按岗位核对','法学、公共管理学','法律、公共管理','医药合规、卫生法、研究伦理','法规检索、合同阅读、风险沟通','根据公开规范为一场模拟医药学术会议制作合规检查表。','企业法务 医疗合规 药企法务');
 
+proofLinks.push(...["https://www.cnsoc.org/acadconfg/7017212050.html","https://www.jxyyxh.cn/article/13_1351_0_2329676.html","https://osta.mohrss.gov.cn/","https://shanghai.chinatax.gov.cn/tax/xxgk/rsxx/202610/t481763.html","https://www.yantai.gov.cn/art/2025/11/5/art_51398_3295116.html","https://www.ndcpa.gov.cn/jbkzzx/c100003/common/list.html","https://www.chinacdc.cn/tzgg/202603/t20260306_315301.html","https://wjw.gz.gov.cn/attachment/7/7972/7972473/10685408.pdf#page=3","https://www.hnredcross.gov.cn/news/202607/17244470.html","https://dghb.dg.gov.cn/ztpd/gkzp/nprygs/content/post_4550834.html"]);
+proofNames.push('中国营养学会评价制度','2026 年度报名通知（省营养学会转发）','技能人才评价工作网','2027 年度国考公告','地方报考指南示例','国家疾控局机构职责','中国疾控中心招聘示例','地方疾控中心单位性质示例','中华人民共和国慈善法','卫健局机关录用公示示例');
+const cdc='疾控中心·事业单位',off='公务员·卫生相关',general='公务员·综合及其他',ngo='非政府组织与公益',nut='营养与健康管理',phys='公卫医师',clin='基层与妇幼公卫医师';
+const examNote='仅指列入当年国考或省考职位表的机关公务员职位。按职位代码核对专业目录、学历学位、应届身份、经历及备注，不能凭工作内容判断报考资格。';
+Object.assign(rules,{
+局:['机关招录',examNote+'疾控局是这里的招录机关方向，疾控中心是事业单位，招聘渠道不同。',33,35,36],
+政:['机关招录',examNote+'下属事业单位招聘、参公职位和编外岗位分别核查。',33,34,39],
+关:['机关招录',examNote+'查直属海关及隶属海关职位，另核对工作地点、轮班与体检要求。所属技术中心招聘另查。',33],
+综:['机关招录','仅在职位表明确专业不限，或你的专业被列入时考虑。工作与公卫无关不代表不限专业。仍要看学历学位、户籍或生源、应届身份、服务年限、政治面貌及其他要求。',33,34],
+限:['机关招录','此类综合管理或专业职位可能限定其他专业。逐项核对招考简章，不要把会做这项工作等同于符合报考专业。读研前确认招录机关按哪个学历层次审查。',33,34],
+社组:['机构招聘','查看公益机构的项目经历、语言及出差要求，核对项目期限和合同主体。社工类岗位另看是否要求社会工作者职业资格。涉及医疗执业仍须核对相应资格。',38,4],
+公益:['机构招聘','核对项目管理、财务或传播经验和机构资质。公开募捐资格属于慈善组织，不能用个人培训证替代。',38],
+注营:['学会水平评价','注册营养师（RD）是中国营养学会的水平评价路径。对照当年简章查学历、专业、课程、实践或工作经历、考试与备案注册要求。与公共营养师技能等级、医师执业注册分开核对。',30,31],
+注技:['学会水平评价','注册营养技师（DTR）有独立的申报条件。核对相应学历、课程、实践或工作经历和备案注册要求。医院营养技师岗位另看卫生专业技术资格及招聘条件。',30,31],
+健服:['按岗位核对','先核对服务内容、专业和实践经验。可按单位需要了解公共营养师或健康管理师技能等级评价，核验评价机构备案。涉及诊疗的岗位另查执业准入。',32,12],
+事:['事业单位招聘','按疾控中心招聘公告和岗位表核对专业代码、学历、岗位等级及资格取得时间。确认是否纳入编制及聘用形式。涉及医师执业或检验技术的，另核对对应资格。',36,37,7]});
+rules.营=['职业技能等级','核对公共营养师相应技能等级的申报条件、评价机构备案及证书查询渠道。注册营养师另走学会评价路径。技能证书不授予医疗诊疗权限。',9,32,30];
+rules.健=['职业技能等级','按岗位要求查看健康管理师职业技能等级认定，核查评价机构备案及证书。健康管理师不等同于公共卫生医师，不能凭此证开展医疗诊疗。',32,11,12];
+function moveRole(i,cat,name,rule){
+ const row=careers[i];row[5]=cat;if(name)row[0]=name;if(rule)row[3]=rule;
+}
+moveRole(0,cdc);moveRole(1,clin,'基层公共卫生医师（社区卫生服务中心／乡镇卫生院）');
+for(let i of [2,3,4,5,8,10,11])moveRole(i,cdc,(i===8?'疾控中心卫生应急技术岗':careers[i][0]),[10,11].includes(i)?'检':i===2?'数':'事');
+moveRole(6,off,'卫生监督行政执法岗（机关职位）','政');
+moveRole(7,off,'海关·口岸卫生检疫岗','关');
+moveRole(9,off,'卫健委／卫健局·卫生政策研究岗','政');
+for(let i of [19,20,49,50])moveRole(i,nut);
+function put(cat,name,rule,ids,task,ug,grad,pro,focus,skills,exercise,words=''){
+ extraPath.set(careers.length,{cat,focus,skills,exercise,words});
+ careers.push([name,ug,ids,rule,task,cat,grad,pro])
+}
+const ph='公共卫生与预防医学',pm='公共管理学',mph='公共卫生',mpa='公共管理';
+function doc(cat,name,ids,task,focus,skills,exercise){
+ put(cat,name,'医',ids,task,phUg,ph,mph,focus,skills,exercise,'公卫医师 公共卫生医师')
+}
+doc(cdc,'疾控中心·职业卫生公卫医师',[7,8,114],'参与职业人群监测和工作场所健康风险评价','劳动卫生与环境卫生学','职业史整理、暴露评价','用模拟问卷比较不同班次的疲劳报告率。');
+doc(cdc,'疾控中心·学校卫生公卫医师',[18,55,120],'分析学生健康监测结果并向学校反馈','儿少卫生与妇幼保健学','抽样、学校干预评价','制作一份分年级的视力监测简报。');
+doc(cdc,'疾控中心·环境卫生公卫医师',[6,10,116],'评估饮水、空气与人群健康的关系','环境卫生学、环境流行病学','空间分析、环境监测','用公开空气质量数据绘制地区差异图。');
+doc(clin,'妇幼保健院·群体保健公卫医师',[56,16,17],'评估辖区妇幼保健覆盖，协调基层随访','妇幼保健学、卫生服务研究','指标解释、项目督导','用模拟资料比较城乡产后访视率。');
+const fields=[
+['食品卫生与营养学、预防医学、食品科学与工程',ph+'、食品科学与工程','食品与营养、公共卫生'],
+['健康服务与管理、预防医学、护理学',ph+'、公共管理学','公共卫生、公共管理'],
+['社会工作、社会学、公共事业管理','社会学、公共管理学','社会工作、公共管理'],
+['预防医学、全球健康学、公共事业管理',ph+'、公共管理学','公共卫生、公共管理'],
+['统计学、生物统计学、预防医学','统计学、公共卫生与预防医学','应用统计、公共卫生'],
+['新闻传播学、公共事业管理、预防医学','新闻传播学、公共管理学','新闻与传播、公共管理'],
+['法学、卫生监督、公共事业管理','法学、公共管理学','法律、公共管理'],
+['食品质量与安全、卫生检验与检疫、预防医学','食品科学与工程、公共卫生与预防医学','食品与营养、公共卫生'],
+['专业不限时可跨专业考虑，先查职位表','公共管理学','公共管理'],
+['按公告核对统计学、计算机等专业','统计学、计算机科学与技术','应用统计、电子信息'],
+['劳动与社会保障、医疗保险、公共事业管理','公共管理学、应用经济学','公共管理、保险'],
+['财务管理、会计学、公共事业管理','工商管理学、公共管理学','会计、公共管理']
+];
+function loadPaths(cat,rows){
+ for(const l of rows.trim().split('\n')){
+ let [name,rule,f,ids,task,skills,exercise]=l.split('|');
+ const nums=ids==='-'?[]:ids.split(',').map(Number);
+ const focus=nums.length?nums.map(i=>DIRECTIONS[i].name).join('、'):name.split('·').pop();
+ const words=cat===ngo?'NGO NPO 非政府组织 公益 基金会 社会组织':cat===off?'国考 省考 考公 机关 公务员 卫生系统':cat===general?'国考 省考 考公 公务员 跨专业 '+(rule==='综'?'专业不限 不限专业':'限专业'):'';
+ put(cat,name,rule,nums,task,...fields[f],focus,skills,exercise,words)
+ }
+}
+loadPaths(nut,`
+注册营养师（RD）|注营|0|11,12,13|评估膳食需求，开展营养咨询、教育和服务评价|膳食调查、证据解读、沟通|用模拟膳食调查表练习评估食物多样性。
+注册营养技师（DTR）|注技|0|12,54|协助收集膳食资料，支持配餐与营养服务|食物成分分析、配餐、记录质控|核对一周菜单中的食物类别与份量记录。
+医院营养技师|检|0|13,118|按医院岗位分工参与膳食管理、营养资料整理与随访|营养记录、膳食管理、科室协作|对比医院营养技师、营养医师两份招聘公告。
+学校营养与配餐专员|健服|0|12,55,119|评估学生供餐质量并设计食育活动|菜单评价、成本核算|比较两套校园午餐的食物多样性和预算。
+运动营养服务专员|健服|0|72,11|记录运动人群的膳食与训练负荷|运动生理、饮食记录分析|设计一份训练日膳食记录表。
+母婴营养教育专员|健服|0|16,17,12|组织孕产期和婴幼儿喂养教育|沟通、课程设计、效果评价|拟一份家长喂养知识需求问卷。
+养老机构营养专员|健服|0|118,69|评估长者进餐困难和膳食服务体验|进餐观察、照护协同|拟定一份养老机构餐食满意度调查。
+团餐与机构膳食管理岗|食|7|54,119|管理食堂供餐流程与食品安全记录|过程审核、采购管理|绘制食材采购到供餐的追溯流程。
+营养食品产品研发岗|普|0|15,14|评估产品配方与目标消费人群需求|食品科学、感官评价|对比同类产品的营养成分表。
+体检中心健康管理专员|健服|1|135,85|协调体检后复查提醒和健康教育|随访管理、服务评价|计算不同提醒方式的随访完成率。
+企业员工健康管理专员|健服|1|86,114|规划员工健康项目并评估覆盖率|职业健康、匿名调查|拟一份轮班员工健康需求清单。
+慢病健康管理专员|健服|1|48,32|协调社区慢病随访和自我管理支持|行为改变、项目跟踪|分析模拟随访中的失访原因。
+保险公司健康管理专员|健服|1|105,85|设计保险客户健康服务并评价使用体验|服务运营、保险基础|比较两类健康权益的使用率。
+互联网健康管理运营岗|健服|1|52,135|设计线上健康计划和用户服务流程|用户研究、留存分析|画出健康应用从注册到复访的流程。
+`);
+loadPaths(ngo,`
+公益基金会·健康项目官员|社组|3|38,32|推进健康项目立项、执行和结项|项目设计、预算、协调|编制一页项目逻辑框架。
+公益项目监测与评估官员（M&E）|社组|4|38,33|评估公益干预的覆盖、成效与公平性|指标设计、定量与质性分析|为助老项目设置过程和结局指标。
+国际 NGO·全球健康项目协调员|社组|3|39,66|协调跨地区卫生项目与合作伙伴|英文报告、跨文化沟通|拟一份双语季度进度报告。
+人道救援与灾后卫生项目专员|社组|3|129,27|整理受灾社区需求并协调援助资源|需求评估、物流协调|用模拟资料制作救助需求地图。
+清洁饮水与环境卫生项目专员（WASH）|社组|3|10,129|评估饮水与卫生设施覆盖|现场调查、项目评价|制作学校洗手设施可及性清单。
+儿童发展与保护项目专员|社组|2|17,97|组织家庭支持和儿童发展服务|儿童保护、项目沟通|规划一次家长参与式活动。
+营养改善公益项目专员|社组|0|12,15|评估欠发达地区学生营养项目|膳食调查、项目预算|设计供餐项目覆盖率报表。
+艾滋病防治社会组织项目专员|社组|3|34,30|协调健康教育、反歧视和转介服务|隐私保护、同伴教育|审核一页去污名化健康材料。
+患者组织服务专员|社组|2|83,64|收集患者需求并协调互助资源|访谈、资源链接|设计一张患者服务资源地图。
+老年友好社区项目官员|社组|2|91,123|组织老年居民参与社区改善|参与式研究、活动组织|规划一次无障碍社区走访。
+残障融合与社区康复专员|社组|2|93,103|推进公共服务无障碍与社会参与|无障碍调研、跨部门协作|评估社区设施的通行障碍。
+公益筹款与捐赠人关系专员|公益|5|34,58|维护捐赠人关系并配合项目披露|传播、合规、财务沟通|制作一份模拟项目资金使用报告。
+志愿者管理专员|社组|2|84,123|组织志愿者培训、排班与督导|团队协调、服务评估|编排社区陪诊志愿服务方案。
+公益研究与政策倡导专员|社组|3|30,36|撰写健康公平政策简报|文献综述、政策沟通|为流动人口健康项目撰写政策摘要。
+基金会资助管理专员|公益|11|38,64|审核资助申请与项目预算使用|尽职调查、财务核查|比较两份模拟项目申请书。
+`);
+loadPaths(off,`
+卫健委／卫健局·基层卫生管理|政|3|32,37|协调基层卫生服务和家庭医生项目|公文写作、服务评价|比较两区基层卫生服务覆盖率。
+卫健委／卫健局·医政管理|政|3|37,62|分析医疗资源布局与质量指标|政策解读、数据汇报|撰写一份医疗服务质量简报。
+卫健委／卫健局·妇幼健康管理|政|3|56,16|统筹妇幼健康项目与服务考核|妇幼统计、政策分析|拟定妇幼服务评价指标。
+卫健委／卫健局·老龄健康管理|政|10|92,69|协调医养结合和老年健康服务|政策评估、跨部门协作|比较两个地区医养结合实施方案。
+疾控局机关·传染病防控政策|局|3|0,107|研究防控政策并协调监测工作|流行病学、政策分析|依据公开年报撰写监测工作摘要。
+疾控局机关·监测预警与应急统筹|局|4|107,57|协调预警体系建设与应急预案评估|指标设计、应急协调|比较两个地区公开预案的职责分工。
+疾控局机关·公共卫生监督管理|局|6|78,77|统筹公共卫生监督任务并评估落实情况|卫生法规、公文写作|梳理一项卫生监督法规的责任主体。
+海关·进出口食品安全监管|关|7|14,119|分析食品风险信息并审核相关材料|食品法规、风险分析|比较两份进口食品标准。
+海关·动植物检疫监管|关|7|81,65|评估动植物产品检疫合规资料|检疫法规、风险评估|按公开标准整理一份合规核查表。
+市场监管局·食品安全监管|政|7|54,119|监督食品生产经营与召回管理|行政执法、食品标准|分析公开食品抽检通报。
+药监局·药品监管|政|6|138,99|跟踪药品监管政策和风险通报|法规检索、证据评价|整理一项药品监管政策的更新点。
+医保局·待遇保障与医药价格|政|10|63,127|分析医保待遇和医药价格政策|卫生经济、政策模拟|比较不同门诊保障方案。
+医保局·基金监管|政|10|128,106|汇总基金运行指标和审核情况|统计分析、政策核查|用模拟结算数据整理审核清单。
+民政局·养老服务管理|政|10|92,91|研究养老机构与社区服务供给|人口分析、资源配置|绘制养老服务供需表。
+应急管理局·综合应急协调|政|3|27,57|协调综合应急准备和演练评价|预案管理、跨部门协作|编制一次公共服务演练评估表。
+生态环境局·环境治理与风险管理|政|3|116,6|整理环境质量资料并评估政策效果|环境统计、政策分析|绘制辖区空气质量年际变化图。
+`);
+loadPaths(general,`
+乡镇机关·综合管理|综|8|-|办理基层事务、协调村镇项目|群众沟通、公文写作|根据模拟群众诉求拟定处理流程。
+街道机关·基层治理|综|8|-|协调社区治理和公共服务事务|议事协调、材料整理|拟一份居民议事会议程。
+区县机关·办公室综合文秘|综|8|-|起草文稿并督办会议事项|公文、会议组织|把长篇材料压缩成一页会议纪要。
+政务服务部门·行政审批与窗口服务|综|8|-|整理办事流程并回应政策咨询|政策解释、流程改进|改写一份群众办事指南。
+信访部门·群众工作|综|8|-|整理群众诉求并跟进办理情况|沟通、协调与归纳|将模拟诉求按职责分流。
+税务机关·税收征管|限|11|-|开展税费政策服务和征管分析|财税基础、政策解读|对照职位表查找接受的专业名称。
+统计部门·经济调查与统计分析|限|9|-|跟踪社会经济指标与调查数据质量|统计学、数据核查|根据公开年鉴制作经济简报。
+审计机关·数据审计|限|11|-|整理审计资料并核查支出记录|会计、数据分析|用模拟账目做收支核对。
+司法行政机关·法治宣传|限|6|-|组织普法项目并评估宣传效果|法律检索、文字表达|将一条法规整理成群众问答。
+机关信息中心相关处室·数字政务|限|9|-|协调政务系统建设与数据质量管理|数据库、需求分析|整理一份系统需求清单。
+`);
+careers.find(j=>j[0].includes('动植物检疫'))[1]='动物医学、植物保护等，具体以海关职位表为准';
+Object.assign(careers.find(j=>j[0].includes('动植物检疫')),{6:'兽医学、植物保护',7:'兽医、农业'});
+for(const [word,ug,grad,pro] of [['药监局','药学、法学等','药学、法学','药学、法律'],['生态环境局','环境科学、环境工程等','环境科学与工程','资源与环境'],['统计部门','统计学、经济学等','统计学、应用经济学','应用统计'],['应急管理局','应急管理、安全工程等','公共管理学、安全科学与工程','公共管理']]){
+ const row=careers.find(j=>j[0].startsWith(word));row[1]=ug;row[6]=grad;row[7]=pro
+}
+proofLinks.push('https://www.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202204/t20220421_620064.html','https://www.moe.gov.cn/jyb_xxgk/xxgk/zhengce/guizhang/202112/t20211206_585050.html','https://jy.sg.gov.cn/gkmlpt/content/2/2885/post_2885717.html');
+proofNames.push('职业教育法','普通高等学校辅导员队伍建设规定','中职教师资格认定地方公告示例');
+const edu='学校与教育', schools=['公办本科','民办本科','公办高职专科','民办高职专科','公办中职中专','民办中职中专'];
+const schoolMap=new Map();
+Object.assign(rules,{
+中教:['中职教师资格','查中等职业学校教师资格（专业课）。一般要求本科毕业及以上学历，核对任教学科、专业、普通话和属地认定条件。中专属于中职，不按高校教师资格办理。',6,40,42],
+实训:['中职实习指导教师资格','中职实习指导教师资格与中职专业课教师资格分列。一般要求中职毕业及以上学历，另核对初级及以上专业技术职务或中级以上工人技术等级等要求，实际招聘可有更高条件。',6,42],
+辅导:['高校学生工作','查辅导员岗位的学历、政治面貌、学生工作经历与值班要求。按学校规定核对教师资格办理安排。',41,6],
+校管:['学校招聘','先区分专任教师、实验技术、科研和行政管理岗位。核对专业匹配、实践经验与岗位考核。涉及授课时另核对教师资格。',6,40]});
+moveRole(62,edu,'公办本科·公共卫生专任教师');
+schoolMap.set(62,[schools[0]]);
+for(const [idx,role,rule,ids,f,task,skills,exercise] of [
+[1,'公共卫生专任教师','教',[2,44,123],3,'讲授流行病学和预防医学课程，指导毕业设计并参与专业建设','试讲、课程设计、科研与学生指导','备一节队列研究课，附课堂练习与评分标准。'],
+[2,'预防医学与健康管理专业教师','教',[85,32,98],1,'承担专业课程、实习指导和校院合作项目','实践教学、课程开发、行业合作','将社区随访流程改成一节实训课。'],
+[3,'健康管理与营养专业教师','教',[12,85,98],0,'组织实训教学、技能展示与企业实践','任务教学、企业实践、学生评价','制定一份健康管理实训评分表。'],
+[4,'卫生学校专业课教师','中教',[32,12,98],3,'讲授卫生保健与健康教育基础，组织课堂实践','中职教学设计、学生管理','试讲一节中职学生听得懂的健康教育课。'],
+[5,'卫生学校专业课教师','中教',[12,85,98],1,'开展健康服务与膳食课程教学，指导学生职业实践','案例教学、技能训练','设计一次校园食育项目。'],
+[45,'中职实习指导教师','实训',[85,98],1,'带领学生练习健康服务技能，记录实习表现','技能示范、实操考核','制作一张实习操作评价单。'],
+[23,'高职实训基地指导教师','教',[43,98],7,'指导卫生检验或食品检测实践，协调实训基地','实训安全、质量管理、教学评价','编写一份模拟检验报告质控练习。'],
+[123,'高校专职辅导员','辅导',[95,98],2,'组织学生发展、就业指导和日常管理','谈心沟通、活动设计、危机转介','设计一场新生专业认知活动。'],
+[123,'高校实验技术岗','校管',[41,43],7,'管理教学设备、实验教学准备与质量记录','设备管理、实验安全、数据质控','整理一份教学设备维护计划。'],
+[1e3,'学校教务与教学质量管理','校管',[98,59],2,'组织排课、实习协调与教学反馈','教学管理、问卷分析','制作匿名课程反馈报告。']
+]){
+ const levels=idx===1000?schools:idx===123?schools.slice(0,4):idx===45?schools.slice(4):idx===23?schools.slice(2,4):[schools[idx]];
+ const name=(idx<6?schools[idx]+'·':'')+role;
+ schoolMap.set(careers.length,levels);
+ put(edu,name,rule,ids,task,...fields[f],role,skills,exercise,'高校 教师 学校 '+levels.join(' '));
+}
+for(const [id,values] of [[62,[ph+'、统计学',mph+'、应用统计']],[careers.length-1,['教育学、公共管理学','教育、公共管理']],[careers.length-3,['教育学、马克思主义理论、心理学','教育、应用心理']]]){
+ careers[id][6]=values[0];careers[id][7]=values[1]
+}
+const unitGroups=['公务员','事业单位','社区','民营企业','外企','国企','社会组织／NGO','学校','民营医院'];
+let unit='';
+function classify(id,r){
+ const cat=r[5],name=r[0],u=[];
+ if(cat===off||cat===general)return ['公务员'];
+ if(cat===cdc)return ['事业单位'];
+ if(cat===ngo)return ['社会组织／NGO'];
+ if(name.includes('注册营养')||id===19||id===49)return ['社区','民营企业','外企','事业单位','民营医院'];
+ if(name.includes('学校营养'))return ['中小学','事业单位','民营企业'];
+ if(name.includes('体检中心'))return ['事业单位','民营医院','民营企业'];
+ if(name.includes('运动营养')||name.includes('母婴营养'))return ['民营企业','外企','社区'];
+ if(name.includes('养老机构'))return ['事业单位','民营企业','社会组织／NGO','社区'];
+ if(name.includes('慢病健康'))return ['社区','事业单位','民营企业'];
+ if(cat===edu){const levels=schoolMap.get(id);return ['学校',...levels,...(levels.some(l=>l.startsWith('公办'))?['事业单位']:[])]}
+ if(cat===hospCat||[12,20,21,22,23,24,25,30,43,64,78].includes(id)||name==='医院营养技师')return ['事业单位','民营医院'];
+ if(cat===clin)return id===1?['社区','事业单位']:['事业单位'];
+ if([44,45,46,47,48,51,52,53,54,55,56,57,60,61,63,65,66,68,71,72,73,74,75,76,77].includes(id))u.push('事业单位');
+ if([19,49,50,51,52,53,54,55,61,76].includes(id)||/慢病健康|养老机构/.test(name))u.push('社区');
+ if([47,48,53,54,55,61,65,76].includes(id))u.push('社会组织／NGO');
+ if([26,27,28,29,31,32,33,34,35,36,37,38,40,41,42,58,59,69,79,84,85,86,87,88,90,13,14,15,16,18].includes(id)||/营养食品|保险公司|企业员工|互联网健康|团餐/.test(name))u.push('外企');
+ if([13,14,15,16,17,18,31,32,33,34,35,38,39,40,41,42,49,56,58,59,68,69,70,79,84,85,86,87,88,90].includes(id)||/食品|团餐|保险公司|企业员工/.test(name))u.push('国企');
+ if(![44,45,57,60,65,66,72,73,74,89].includes(id))u.push('民营企业');
+ if(id===89)u.push('律师事务所');
+ if(id===45)u.push('中小学');
+ return [...new Set(u)]
+}
+const unitList=[...unitGroups,'律师事务所','中小学'];
+const isPhys=j=>j.rule==='医'||j.cat===hospCat;
+function unitHint(j){
+ if(j.cat===cdc)return '疾控中心属于事业单位。查事业单位招聘公告和岗位表，区分编制内、合同聘用和项目用工。';
+ if(j.cat===off)return '查国考或省考机关职位表。以下为工作方向示例，具体部门、招录专业和职位名称按当年公告核对。';
+ if(j.cat===general)return '工作内容和公卫关联较小。是否不限专业需看当次职位表，不能由部门名称推断。';
+ if(j.cat===edu)return (j.units.some(u=>u.startsWith('公办'))?'公办学校核对编制、员额、合同聘用和考核期限。':'')+(j.units.some(u=>u.startsWith('民办'))?'民办学校核对合同主体、课时、坐班与招生任务。':'')+(j.units.includes('公办本科')||j.units.includes('民办本科')?'本科院校还要核对博士学位、科研成果及聘期考核。':'')+(j.units.some(u=>u.includes('高职'))?'高职专科留意行业实践年限与双师素质要求。':'');
+ if(j.cat===ngo)return '岗位面向基金会、社会服务机构、社会团体等。境外非政府组织在华项目另查登记、项目合规和实际雇主。';
+ if(j.units.includes('社区'))return '社区是工作场景。核对签约方是社区卫生服务机构、街道、社会组织还是企业。';
+ return '所列为可能的就业场景。请核对实际用人单位、合同及招聘公告。'
+}
+
+function unitPicker(){
+ return '<section class="units"><b>单位类型与工作场景</b><div class="tabs">'+['',...unitList].map(u=>unitBtn(u)).join('')+'</div><b>学校层次与办学性质</b><div class="tabs">'+schools.map(unitBtn).join('')+'</div><div class="caption" id="unitsInfo">'+unitText()+'</div></section>'
+}
+function unitText(){
+ if(unit==='公务员')return '按当年职位表核对。卫生相关机关与其他综合岗位分列，疾控中心请到事业单位查看。';
+ if(unit==='事业单位')return '含疾控中心、公立医院、公办学校等。是否有编制及聘用方式以具体招聘公告为准。';
+ if(unit==='社区')return '社区是服务场景，可对应基层卫生机构、社会组织或企业等不同雇主。';
+ if(schools.includes(unit)||unit==='学校')return '本科与高职专科属于高等教育，中专归入中等职业教育。请看岗位职责和教师资格类别。';
+ return '切换单位会重置其他筛选，保留对比清单。单位标签仅为就业场景举例。';
+}
+function unitBtn(u){return '<button data-unit="'+u+'" aria-pressed="'+(unit===u)+'" class="'+(unit===u?'active':'')+'">'+(u||'所有单位')+'</button>'}
 function careerExtra(j){
  const x=extraPath.get(j.id);if(!x)return '';
- return '<section class="bridge"><h3>'+(x.cat===hospCat?'科室方向与能力准备':'转行怎么准备')+'</h3><p><b>方向</b>　'+x.focus+'</p><p><b>技能</b>　'+x.skills+'</p><p><b>先做一次</b>　'+x.exercise+'</p></section>'
+ return '<section class="bridge"><h3>'+(x.cat===hospCat?'科室方向与能力准备':x.cat===switchCat?'转行怎么准备':'岗位方向与能力准备')+'</h3><p><b>方向</b>　'+x.focus+'</p><p><b>技能</b>　'+x.skills+'</p><p><b>先做一次</b>　'+x.exercise+'</p></section>'
 }
+rules.营技=['医院岗位条件','医院营养技师岗须查岗位表对学历、营养专业、卫生专业技术资格及聘用等级的要求。注册营养技师（DTR）属于学会水平评价，不能直接替代医院招聘要求。',7,30];
+careers.find(r=>r[0]==='医院营养技师')[3]='营技';
 const byCareer=careers.map((r,id)=>{
  const [name,ug,ids,rule,task,cat]=r,topics=ids.map(i=>DIRECTIONS[i]);
  const [grad,pro]=r.slice(6);
- const x=extraPath.get(id);const keywords=[name,ug,cat,task,grad,pro,x?.words||"",x?.focus||"",x?.skills||"",rules[rule][0],({医:"公共卫生执业医师",护:"护士执业证",社:"社会工作师 社工",研:"GCP",健:"健康管理师",检:"检验技师",公:"公务员",师:"执业药师",算:"精算师"})[rule]||"",...topics.flatMap(d=>[d.name,d.en,groupMap[d.group].name,d.skills])].join(' ').toLowerCase();
- return {id,name,ug,rule,task,cat,topics,grad,pro,keywords}
+ const units=classify(id,r);
+ const x=extraPath.get(id);const keywords=[...units,...units.map(u=>u.replace('民办','私立').replace('高职专科','专科').replace('中职中专','中专')),units.includes('民营企业')?'私企 私立公司 民企':'',units.includes('外企')?'外资 跨国公司':'',units.includes('社会组织／NGO')?'非政府组织 NPO':'',cat===cdc?'疾控中心 事业单位 CDC':'',cat===off?'机关 公务员 国考 省考 考公':'',name,ug,cat,task,grad,pro,x?.words||"",x?.focus||"",x?.skills||"",rules[rule][0],({医:"公共卫生执业医师",护:"护士执业证",社:"社会工作师 社工",研:"GCP",健:"健康管理师",检:"检验技师",公:"招录",师:"执业药师",算:"精算师"})[rule]||"",...topics.flatMap(d=>[d.name,d.en,groupMap[d.group].name,d.skills])].join(' ').toLowerCase();
+ return {units,id,name,ug,rule,task,cat,topics,grad,pro,keywords}
 });
 let jobReturn='',jobMode=false,jobFilter='',jobText='',jobId=-1;
 const trayKey='ph-compare-1';
@@ -161,23 +374,23 @@ try{let ids=JSON.parse(localStorage.getItem(trayKey));if(Array.isArray(ids))chos
 const aliases=['预防医学','卫生检验与检疫','食品卫生与营养学','妇幼保健医学','卫生事业管理|公共事业管理','健康管理|健康服务与管理','卫生监督','全球健康学','运动与公共健康','医疗保险','劳动与社会保障','大数据管理与应用','统计学|生物统计','医学信息','食品质量与安全','护理学','临床医学','社会工作','动物医学'];
 function relation(j){
  if(!aliases[major])return '';
- if(j.cat===switchCat)return '跨专业转行参考';
+ if(j.cat===general)return '其他机关职位，核对专业限制';if(j.cat===off)return '查职位表专业代码';if(j.rule==='医'&&![0,3].includes(major))return '';if(j.cat===switchCat)return '跨专业转行参考';
  if(aliases[major].split('|').some(w=>j.ug.includes(w)))return '列有相关本科背景';
  if(j.cat===hospCat)return '';
  if(['医','临','护','诊','师'].includes(j.rule))return '';
  return j.topics.some(t=>selectedFields().includes(t.group))?'研究主题相近':''
 }
-const certType=j=>j.rule==='代表'?'资质与备案':j.cat===hospCat||['律师','医','临','护','师','诊','教'].includes(j.rule)?'执业或任教资格':['数','社','营','健','算','检'].includes(j.rule)?'职称与能力评价':['研','码','食','职'].includes(j.rule)?'培训与考核':'按岗位核对';
-const extraWords={'医院公共卫生医师':'医院公卫医师','公卫科公卫医师':'医院公卫科公卫医师','公共卫生科公卫医师':'医院公卫科公卫医师','公卫医师':'公共卫生医师','儿保':'儿童保健','转行':'转行与跨行业','社工':'社会工作','公卫':'公共卫生','疾控中心':'疾控','营养科':'临床营养','卫检':'卫生检验','预防兽医':'兽医','流调':'现场流行病学','药企':'药品','长护险':'长期护理保险','院感':'医院感染','生统':'生物统计','养老院':'养老','卫生事业管理':'卫生事业管理','ai':'人工智能'};
+const certType=j=>[off,general].includes(j.cat)?'公务员招录':j.rule==='事'?'事业单位招聘':['注技','注营'].includes(j.rule)?'学会水平评价':['中教','实训'].includes(j.rule)?'执业或任教资格':j.rule==='代表'?'资质与备案':j.cat===hospCat||['律师','医','临','护','师','诊','教'].includes(j.rule)?'执业或任教资格':['数','社','营','健','算','检','营技'].includes(j.rule)?'职称与能力评价':['研','码','食','职'].includes(j.rule)?'培训与考核':'按岗位核对';
+const extraWords={'私立高职专科':'民办高职专科','私立中职中专':'民办中职中专','大专':'高职专科','疾控局机关':'疾控局','卫健局机关':'卫健局','公办专科':'公办高职专科','民办专科':'民办高职专科','民办中专':'民办中职中专','公办中专':'公办中职中专','外资企业':'外企','私立企业':'民营企业','私立':'民办','卫健局':'卫健委','疾病预防控制局':'疾控局','疾控中心':'疾控中心','事业编':'事业单位','营养技师':'营养技师','ngo':'非政府组织','医院公共卫生医师':'医院公卫医师','公卫科公卫医师':'医院公卫科公卫医师','公共卫生科公卫医师':'医院公卫科公卫医师','公卫医师':'公共卫生医师','儿保':'儿童保健','转行':'转行与跨行业','社工':'社会工作','公卫':'公共卫生','营养科':'临床营养','卫检':'卫生检验','预防兽医':'兽医','流调':'现场流行病学','药企':'药品','长护险':'长期护理保险','院感':'医院感染','生统':'生物统计','养老院':'养老','卫生事业管理':'卫生事业管理','ai':'人工智能'};
 function rankJob(j){
  const rel=relation(j);
- if((related&&!rel)||(jobFilter&&j.cat!==jobFilter)||(certFilter&&certType(j)!==certFilter))return -1;
+ if((unit&&!j.units.includes(unit))||(related&&!rel)||(jobFilter&&(jobFilter===phys?!isPhys(j):j.cat!==jobFilter))||(certFilter&&certType(j)!==certFilter))return -1;
  let score=related&&rel==='列有相关本科背景'?10:0;
  for(let word of jobText.trim().toLowerCase().split(/\s+/).filter(Boolean)){
  const choices=[word,word.replace('公共卫生医师','公卫医师').replace('儿童保健科','儿保科').replace('公共卫生科','公卫科').replace('医院感染管理科','院感科')];if(Object.prototype.hasOwnProperty.call(extraWords,word))choices.push(extraWords[word]);
  const rank=Math.max(...choices.map(t=>j.name.toLowerCase().includes(t)?8:j.ug.includes(t)?5:j.task.toLowerCase().includes(t)?3:j.keywords.includes(t)?1:0));
  if(!rank)return -1;score+=rank
- }return score
+ }return score+(!jobText.trim()&&isPhys(j)?100:0)
 }
 function toggleChip(j){
  const on=chosen.includes(j.id);
@@ -201,7 +414,7 @@ function compareView(){
  if(chosen.length<2)return;
  view='compare';
  const jobs=chosen.map(n=>byCareer[n]);
- const rows=[['工作内容',j=>j.task],['证书与准入',j=>'<strong>'+rules[j.rule][0]+'</strong><p>'+rules[j.rule][1]+'</p>'+rules[j.rule].slice(2).map(i=>'<a href="'+proofLinks[i]+'" target="_blank" rel="noopener">'+proofNames[i]+' ↗</a>').join('<br>')],['本科参考',j=>j.ug],['学术硕士',j=>j.grad],['专业硕士',j=>j.pro],['博士研究',j=>j.grad+'等学科'+(j.grad.includes('公共卫生与预防医学')?'，也可查公共卫生专业博士':'')],['研究或转行方向',j=>extraPath.get(j.id)?.focus||j.topics.map(t=>t.name).join('、')],['准备技能',j=>extraPath.get(j.id)?.skills||j.topics[0].skills],['先试一试',j=>extraPath.get(j.id)?.exercise||'用公开文献或模拟资料拟一页方案，尝试'+j.topics[0].items[0]+'。']];
+ const rows=[['单位与场景',j=>j.units.join('、')+'。'+unitHint(j)],['工作内容',j=>j.task],['证书与准入',j=>'<strong>'+rules[j.rule][0]+'</strong><p>'+rules[j.rule][1]+'</p>'+rules[j.rule].slice(2).map(i=>'<a href="'+proofLinks[i]+'" target="_blank" rel="noopener">'+proofNames[i]+' ↗</a>').join('<br>')],['本科参考',j=>j.ug],['学术硕士',j=>j.grad],['专业硕士',j=>j.pro],['博士研究',j=>j.grad+'等学科'+(j.grad.includes('公共卫生与预防医学')?'，也可查公共卫生专业博士':'')],['研究或转行方向',j=>extraPath.get(j.id)?.focus||j.topics.map(t=>t.name).join('、')],['准备技能',j=>extraPath.get(j.id)?.skills||j.topics[0].skills],['先试一试',j=>extraPath.get(j.id)?.exercise||'用公开文献或模拟资料拟一页方案，尝试'+j.topics[0].items[0]+'。']];
  el.innerHTML='<section id="compare"><div class="toolrow"><button class="btn secondary" id="backCompare">← 返回修改选择</button><button id="printCompare" class="btn">打印 / 存为 PDF</button></div><h1>职业对比</h1><p>按岗位内容梳理的学习建议。具体学历、证书和取证期限以招聘公告为准，硕博路径供进阶参考。</p><div class="matrix" style="--slots:'+jobs.length+'"><div class="band heads">'+jobs.map(j=>'<strong>'+j.name+'</strong>').join('')+'</div>'+rows.map(([label,fn])=>'<section><h3>'+label+'</h3><div class="band">'+jobs.map(j=>'<div><b class="mobilejob">'+j.name+'</b>'+fn(j)+'</div>').join('')+'</div></section>').join('')+'</div><div class="toolrow"><button class="btn" id="editCompare">返回职业列表</button></div></section>';
  byId('printCompare').onclick=()=>window.print();
  byId('backCompare').onclick=()=>{careerHome();byId('tray').scrollIntoView()};
@@ -213,7 +426,7 @@ document.addEventListener('click',e=>{
  if(!b)return;
  if(b.hasAttribute('data-pick'))changePick(+b.dataset.pick);
  else if(b.hasAttribute('data-compare'))compareView();
- else{jobReturn='';jobId=-1;related=true;jobFilter=jobText=certFilter='';careerHome();byId('jobHub').scrollIntoView()}
+ else{jobReturn='';jobId=-1;related=true;unit=jobFilter=jobText=certFilter='';careerHome();byId('jobHub').scrollIntoView()}
 });
 
 function gateways(){
@@ -225,19 +438,19 @@ function linkGate(){
 }
 function jobDetail(j){
  const [label,note,...refs]=rules[j.rule];
- return '<section class="panel jobinfo" id="jobinfo"><button class="headerlink" id="toJobs">← 返回职业列表</button><p class="caption">'+j.cat+'</p><h2>'+j.name+'</h2><p>'+j.task+'。</p>'+toggleChip(j)+'<div id="tray">'+tray()+'</div><aside class="note"><strong>需要什么证？　'+label+'</strong><p>'+note+'</p><div class="refs">'+refs.map(i=>'<a target="_blank" rel="noopener" href="'+proofLinks[i]+'">'+proofNames[i]+' ↗</a>').join('')+'</div></aside>'+careerExtra(j)+'<h3>可以读什么专业？</h3><p class="caption">按工作内容选出的学习路径。先看目标岗位要求的学历层次与专业代码，硕博栏目供继续深造时参考，涉及执业准入时先核对上方条件。公共管理硕士等项目需另查工作年限，临床、护理等项目需核对前置专业。</p><dl><dt>本科基础</dt><dd>'+j.ug+'</dd><dt>硕士</dt><dd>学硕可查'+j.grad+'。'+(j.pro?'专硕可查'+j.pro+'。':'')+'</dd><dt>博士</dt><dd>有研究或教学计划时，可在'+j.grad+'等学科查找研究团队。'+(j.grad.includes('公共卫生与预防医学')?'也可查开设公共卫生专业博士的院校。':'')+'</dd></dl><h3>'+(j.cat===switchCat?'可衔接的公卫课题':'适合深入的研究方向')+'</h3>'+j.topics.map((t,i)=>'<details class="group" '+(i?'':'open')+'><summary><b>'+t.name+'</b><small>'+t.en+'</small></summary><p>常用方法 · '+t.methods+'</p><p>能力准备 · '+t.skills+'</p><p>课题示例 · '+t.example+'</p></details>').join('')+'<p class="note"><b>查招聘公告时</b>　搜索“目标城市＋'+j.name.split('（')[0]+'＋招聘”，核对本科和最高学历限制、学位、工作年限、证书类别与取得期限。读相关方向不会自动获得报考或执业资格。</p><div class="toolrow"><button class="btn" id="againJobs">继续选职业</button>'+(jobReturn?'<button id="backOrigin" class="btn secondary">'+(jobReturn==='result'?'返回测评报告':'返回本科路径')+'</button>':'')+'<button class="btn secondary" id="jobQuiz">做兴趣测评</button></div></section>'
+ return '<section class="panel jobinfo" id="jobinfo"><button class="headerlink" id="toJobs">← 返回职业列表</button><p class="caption">'+j.cat+'</p><h2>'+j.name+'</h2><p>'+j.task+'。</p><div class="unitdesc"><b>'+j.units.join(' · ')+'</b><p>'+unitHint(j)+'</p></div>'+toggleChip(j)+'<div id="tray">'+tray()+'</div><aside class="note"><strong>需要什么证？　'+label+'</strong><p>'+note+'</p><div class="refs">'+refs.map(i=>'<a target="_blank" rel="noopener" href="'+proofLinks[i]+'">'+proofNames[i]+' ↗</a>').join('')+'</div></aside>'+careerExtra(j)+'<h3>可以读什么专业？</h3><p class="caption">按工作内容选出的学习路径。先看目标岗位要求的学历层次与专业代码，硕博栏目供继续深造时参考，涉及执业准入时先核对上方条件。公共管理硕士等项目需另查工作年限，临床、护理等项目需核对前置专业。</p><dl><dt>本科基础</dt><dd>'+j.ug+'</dd><dt>硕士</dt><dd>学硕可查'+j.grad+'。'+(j.pro?'专硕可查'+j.pro+'。':'')+'</dd><dt>博士</dt><dd>有研究或教学计划时，可在'+j.grad+'等学科查找研究团队。'+(j.grad.includes('公共卫生与预防医学')?'也可查开设公共卫生专业博士的院校。':'')+'</dd></dl><h3>'+(j.cat===general?'报考前先做什么？':j.cat===switchCat?'可衔接的公卫课题':'适合深入的研究方向')+'</h3>'+(j.cat===general?'<p>在职位表中先筛学历、学位和专业，保留允许报考的职位，再逐一查备注、基层工作经历和服务年限。上述硕博建议仅供了解工作内容。</p>':'')+j.topics.map((t,i)=>'<details class="group" '+(i?'':'open')+'><summary><b>'+t.name+'</b><small>'+t.en+'</small></summary><p>常用方法 · '+t.methods+'</p><p>能力准备 · '+t.skills+'</p><p>课题示例 · '+t.example+'</p></details>').join('')+([general,off].includes(j.cat)?'<p class="note"><b>查职位表时</b>　先查国家公务员局或省级公务员主管部门发布的当年公告、招考简章和职位表，按招录机关、职位代码核对资格。以上为工作方向示例，不代表当年有对应空缺。</p>':'<p class="note"><b>查招聘公告时</b>　搜索“目标城市＋'+j.name.split('（')[0]+'＋招聘”，核对本科和最高学历限制、学位、工作年限、证书类别与取得期限。读相关方向不会自动获得报考或执业资格。</p>')+'<div class="toolrow"><button class="btn" id="againJobs">继续选职业</button>'+(jobReturn?'<button id="backOrigin" class="btn secondary">'+(jobReturn==='result'?'返回测评报告':'返回本科路径')+'</button>':'')+'<button class="btn secondary" id="jobQuiz">做兴趣测评</button></div></section>'
 }
 function quickTray(){return chosen.length?'<button data-up>已选 '+chosen.length+' / 3 · 修改</button><button data-compare '+(chosen.length<2?'disabled':'')+'>查看对比 →</button>':''}
 document.addEventListener('click',e=>{if(e.target.closest('[data-up]'))byId('tray').scrollIntoView()});
 function jobCards(){
  const list=byCareer.map(j=>[j,rankJob(j)]).filter(x=>x[1]>=0).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
- byId('jobCount').textContent=list.length?'找到 '+list.length+' 个岗位':'没有匹配项，请缩短关键词或清除筛选。';
- byId('jobList').innerHTML=list.map(j=>'<article class="jobtile"><button class="choice career" data-career="'+j.id+'"><small>'+j.cat+' · '+rules[j.rule][0]+'</small><strong>'+j.name+' ↗</strong><small>'+j.task+'</small>'+(related?'<span class="levelhint">'+relation(j)+'</span>':'')+'</button>'+toggleChip(j)+'</article>').join('');
+ byId('jobCount').textContent=list.length?'找到 '+list.length+' 个岗位':'当前组合没有匹配项。换一个方向，或点“清除筛选”重新选择。';
+ byId('jobList').innerHTML=list.map(j=>'<article class="jobtile"><button class="choice career" data-career="'+j.id+'"><small>'+j.cat+' · '+rules[j.rule][0]+'</small><strong>'+j.name+' ↗</strong><small>'+j.task+'</small><span class="unitline">'+j.units.filter(u=>u!=='学校').slice(0,3).join(' · ')+(j.units.length>3?' 等':'')+'</span>'+(related?'<span class="levelhint">'+relation(j)+'</span>':'')+'</button>'+toggleChip(j)+'</article>').join('');
  document.querySelectorAll('[data-career]').forEach(b=>b.onclick=()=>{jobId=Number(b.dataset.career);careerHome();byId('jobinfo').scrollIntoView()})
 }
 function careerHome(){
  jobMode=true;view='jobs';
- el.innerHTML='<section class="hero"><div><div class="eyebrow">PUBLIC HEALTH · CAREER EXPLORATION</div><h1>进入公共卫生学院之后</h1>'+gateways()+'<p>从 '+careers.length+' 个岗位中选出感兴趣的职业，比较专业路径、研究课题和证书要求。</p></div><div class="compass">'+compass()+'</div></section>'+(jobId>=0?jobDetail(byCareer[jobId]):'<section id="jobHub"><h2>你想从事什么职业？</h2><div id="tray" aria-live="polite">'+tray()+'</div><input type="search" id="jobFind" aria-label="搜索职业或专业" placeholder="试试院感、儿保、医药代表、转码、律师" value="'+esc(jobText)+'"><div class="toolsjob"><select id="certfilter" aria-label="按证书要求筛选">'+['',...new Set(byCareer.map(certType))].map(c=>'<option value="'+c+'" '+(certFilter===c?'selected':'')+'>'+(c||'全部证书要求')+'</option>').join('')+'</select>'+(aliases[major]?'<label><input type="checkbox" id="matching" '+(related?'checked':'')+'> 查看'+majors[major][0]+'相关岗位及转行选择</label>':'')+'</div><div class="caption" id="matchnote" '+(related?'':'hidden')+'>按本科名称和共同研究主题筛选，另保留跨专业转行选项。相关性仅供探索，请单独核对专业代码和岗位准入条件。</div><div class="tabs" id="cats">'+['',...new Set([hospCat,switchCat,...byCareer.map(j=>j.cat)])].map(c=>'<button data-cat="'+c+'" class="'+(jobFilter===c?'active':'')+'">'+(c||'全部行业')+'</button>').join('')+'</div><div class="jobbar"><span id="jobCount" aria-live="polite"></span><button id="clearJob" class="headerlink">清除筛选</button></div><div class="groups" id="jobList"></div><div id="floatCompare">'+quickTray()+'</div></section>');
+ el.innerHTML='<section class="hero"><div><div class="eyebrow">PUBLIC HEALTH · CAREER EXPLORATION</div><h1>进入公共卫生学院之后</h1>'+gateways()+'<p>先看单位，再选方向。这里有 '+careers.length+' 个职业与工作方向，可以并排比较。</p></div><div class="compass">'+compass()+'</div></section>'+(jobId>=0?jobDetail(byCareer[jobId]):'<section id="jobHub"><h2>你想从事什么职业？</h2><div id="tray" aria-live="polite">'+tray()+'</div><input type="search" id="jobFind" aria-label="搜索职业或专业" placeholder="搜公卫医师、注册营养师、海关、辅导员…" value="'+esc(jobText)+'">'+unitPicker()+'<div class="toolsjob"><select id="certfilter" aria-label="按证书要求筛选">'+['',...new Set(byCareer.map(certType))].map(c=>'<option value="'+c+'" '+(certFilter===c?'selected':'')+'>'+(c||'全部证书要求')+'</option>').join('')+'</select>'+(aliases[major]?'<label><input type="checkbox" id="matching" '+(related?'checked':'')+'> 查看'+majors[major][0]+'相关岗位及转行选择</label>':'')+'</div><div class="caption" id="matchnote" '+(related?'':'hidden')+'>按本科名称和共同研究主题筛选，另保留跨专业转行选项。相关性仅供探索，请单独核对专业代码和岗位准入条件。</div><b class="joblabel">工作方向</b><div class="tabs" id="cats">'+['',...new Set([phys,cdc,hospCat,clin,nut,off,general,ngo,edu,switchCat,...byCareer.map(j=>j.cat)])].map(c=>'<button data-cat="'+c+'" class="'+(jobFilter===c?'active':'')+'">'+(c||'全部方向')+'</button>').join('')+'</div><div class="jobbar"><span id="jobCount" aria-live="polite"></span><button id="clearJob" class="headerlink">清除筛选</button></div><div class="groups" id="jobList"></div><div id="floatCompare">'+quickTray()+'</div></section>');
  linkGate();
  if(jobId>=0){
  if(jobReturn)byId('backOrigin').onclick=()=>{jobReturn==='result'?result():home();scrollTop()};
@@ -246,17 +459,24 @@ function careerHome(){
  byId('certfilter').onchange=e=>{certFilter=e.target.value;jobCards()};
  if(aliases[major])byId('matching').onchange=e=>{related=e.target.checked;byId('matchnote').hidden=!related;jobCards()};
  byId('jobFind').oninput=e=>{jobText=e.target.value;jobCards()};
- document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{jobFilter=b.dataset.cat;if(jobFilter===hospCat||jobFilter===switchCat){jobText=certFilter='';byId('jobFind').value='';byId('certfilter').value='';if(related){related=false;byId('matching').checked=false;byId('matchnote').hidden=true}}document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x===b));jobCards()});
- byId('clearJob').onclick=()=>{related=false;jobFilter=jobText=certFilter='';careerHome();byId('jobFind').focus()};jobCards()
+ document.querySelectorAll('[data-unit]').forEach(b=>b.onclick=()=>{
+ unit=b.dataset.unit;jobFilter='';jobText=certFilter='';related=false;
+ byId('jobFind').value='';byId('certfilter').value='';if(aliases[major])byId('matching').checked=false;byId('matchnote').hidden=true;
+ byId('unitsInfo').textContent=unitText();
+ document.querySelectorAll('[data-unit]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});
+ document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',!x.dataset.cat));jobCards()
+ });
+ document.querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>{jobFilter=b.dataset.cat;document.querySelectorAll('[data-cat]').forEach(x=>x.classList.toggle('active',x===b));jobCards()});
+ byId('clearJob').onclick=()=>{related=false;unit=jobFilter=jobText=certFilter='';careerHome();byId('jobFind').focus()};jobCards()
 }
 
 function jobRefs(g){
- const links=byCareer.filter(j=>j.topics.some(t=>t.group===g.id));
+ const links=byCareer.filter(j=>j.topics.some(t=>t.group===g.id)).sort((a,b)=>Number(isPhys(b))-Number(isPhys(a)));
  return '<div class="tabs joblinks">'+links.map(j=>'<button data-jump="'+j.id+'">'+j.name+' ↗</button>').join('')+'</div>'
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-jump]');if(!b)return;
- jobReturn=view;related=false;jobFilter=jobText=certFilter='';jobId=+b.dataset.jump;careerHome();byId('jobinfo').scrollIntoView()
+ jobReturn=view;related=false;unit=jobFilter=jobText=certFilter='';jobId=+b.dataset.jump;careerHome();byId('jobinfo').scrollIntoView()
 });
 function picker(){
 return '<label for="major">01　选择你的本科专业</label><select id="major"><option value="-1" disabled '+(major<0?'selected':'')+'>请选择本科专业</option>'+majors.map(([name],i)=>'<option value="'+i+'" '+(major===i?'selected':'')+'>'+name+'</option>').join('')+'</select><button class="btn light" id="goDegree">'+(major<0?'不选专业，浏览全部方向 ↓':'查看升学路径 ↓')+'</button>'
