@@ -37,7 +37,13 @@ function scopeFor(m=major,all=allFields){
  return {groups,topics,styles,broad,title:broad?'全部领域':majors[m][0]+'相关领域'}
 }
 function selectedFieldsFor(m){return majors[m][1].split(' ').map(n=>'f'+n)}
-function snapshot(){return {mode,answers,idx,major,allFields:scopeFor().broad}}
+// Older saves used the position of each major before Applied Statistics was added.
+function restoreMajor(record){
+ if(!record)return;
+ if(record.majorName){const n=majors.findIndex(m=>m[0]===record.majorName);if(n>=0)record.major=n}
+ else if(Number.isInteger(record.major)&&record.major>=13&&record.major<=19)record.major++;
+}
+function snapshot(){return {mode,answers,idx,major,majorName:majors[major]?.[0],allFields:scopeFor().broad}}
 function metrics(pool){
  const option=(all,label)=>'<button type="button" data-pool="'+Number(all)+'" aria-pressed="'+(pool.broad===all)+'" class="'+(pool.broad===all?'active':'')+'">'+label+'</button>';
  const tabs=major===majors.length-1?'':'<div class="tabs" role="group" aria-label="测评范围">'+option(false,'本专业相关领域')+option(true,'全部领域')+'</div>';
@@ -47,7 +53,7 @@ function buildQuestions(m){const pool=scopeFor();if(m==='intro')return pool.grou
 const duo='<img class="duo" src="duo.webp" alt="" width="1402" height="1122" fetchpriority="high">';
 const art=n=>'<div class="scene s'+(n%4)+' page'+Math.floor(n/4)+'" aria-hidden="true"></div>';
 const sceneIndex=[1,0,7,2,2,9,8,4,4,13,5,0,9,10,1,13,15,14,14,12,0,6,10,7,2,13,6,11,15,7,14,12,6,7,15,5,0,8,2,14];
-const majorScenes=[1,0,4,5,14,7,9,12,7,14,14,2,2,2,4,6,10,15,11,13];
+const majorScenes=[1,0,4,5,14,7,9,12,7,14,14,2,2,2,2,4,6,10,15,11,13];
 function fieldScene(q){
  if(q.kind==='style')return art(({data:2,method:14,field:8,wet:0,people:15,policy:12,rapid:10,long:6})[q.target]);
  const d=DIRECTIONS.find(d=>d.id===q.target);
@@ -113,6 +119,7 @@ const majors=[
 ['劳动与社会保障','31 40 6 33 19 29','调查灵活就业人员的参保与就医情况','研究退休制度变化与健康不平等'],
 ['大数据管理与应用','5 4 18 19 30 25','识别健康档案中的重复与缺失记录','研究跨机构健康数据的质量与模型公平性'],
 ['生物统计学','4 1 5 25 19 32','比较不同失访处理方法对结果的影响','开发适用于多次随访和竞争风险的统计方法'],
+['应用统计学','4 32 5 19 40 1 15','用抽样权重估计不同地区居民的体检参与率，比较加权前后的差异','研究如何结合抽样调查与医保数据，估计小地区慢病患病率并量化估计的不确定性'],
 ['医学信息工程','5 39 4 30 34 25','评估可穿戴设备记录活动量的可靠性','研究跨设备人群监测模型能否适用于不同社区'],
 ['食品质量与安全','9 21 8 12 7 26','比较不同食品类别的抽检结果','研究多种膳食暴露的联合风险评估方法'],
 ['护理学','27 22 11 34 16 33','评估出院后家庭照护支持需求','研究医院与社区协作对长期照护质量的影响'],
@@ -121,6 +128,7 @@ const majors=[
 ['动物医学','28 20 2 9 21 7','比较人群和动物健康监测报告的指标口径','评估跨部门协作对人兽共患病防控的作用'],
 ['其他专业或尚未分专业','1 8 11 21 18 22 5 29','从一个社区健康问题出发，设计一次调查','围绕感兴趣的人群比较不同干预策略的长期效果']
 ];
+restoreMajor(saved);
 const degrees=[
 ['公共卫生与预防医学','公共卫生','1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 30 32 33'],
 ['统计学','应用统计','1 4 5 19 25 32'],
@@ -567,20 +575,22 @@ function careerExtra(j){
 }
 rules.营技=['医院岗位条件','医院营养技师岗须查岗位表对学历、营养专业、卫生专业技术资格及聘用等级的要求。注册营养技师（DTR）属于学会水平评价，不能直接替代医院招聘要求。',7,30];
 careers.find(r=>r[0]==='医院营养技师')[3]='营技';
+const appliedRoles=new Set(['疾控数据分析师','统计编程师（SAS／R）','真实世界研究分析师（RWE）','生物统计师','卫生经济与结局研究员（HEOR）','商业健康险精算分析师','公益项目监测与评估官员（M&E）','统计部门·经济调查与统计分析','互联网与商业数据分析师（转码）']);
 const byCareer=careers.map((r,id)=>{
  const [name,ug,ids,rule,task,cat]=r,topics=ids.map(i=>DIRECTIONS[i]);
  const [grad,pro]=r.slice(6);
  const units=classify(id,r);
- const x=extraPath.get(id);const keywords=[politicalLabel(rule),...(svcMap.has(id)?[]:units),...(svcMap.has(id)?[]:units).map(u=>u.replace('民办','私立').replace('高职专科','专科').replace('中职中专','中专')),units.includes('民营企业')?'私企 私立公司 民企':'',units.includes('外企')?'外资 跨国公司':'',units.includes('社会组织／NGO')?'非政府组织 NPO':'',cat===cdc?'疾控中心 事业单位 CDC':'',cat===off?'机关 公务员 国考 省考 考公':'',name,ug,cat,task,grad,pro,x?.words||"",x?.focus||"",x?.skills||"",rules[rule][0],({医:"公共卫生执业医师",护:"护士执业证",社:"社会工作师 社工",研:"GCP",健:"健康管理师",检:"检验技师",公:"招录",师:"执业药师",算:"精算师"})[rule]||"",...topics.flatMap(d=>[d.name,d.en,groupMap[d.group].name,d.skills])].join(' ').toLowerCase();
+ const x=extraPath.get(id);const keywords=[appliedRoles.has(name)?'应用统计学 applied statistics 応用統計学':'',politicalLabel(rule),...(svcMap.has(id)?[]:units),...(svcMap.has(id)?[]:units).map(u=>u.replace('民办','私立').replace('高职专科','专科').replace('中职中专','中专')),units.includes('民营企业')?'私企 私立公司 民企':'',units.includes('外企')?'外资 跨国公司':'',units.includes('社会组织／NGO')?'非政府组织 NPO':'',cat===cdc?'疾控中心 事业单位 CDC':'',cat===off?'机关 公务员 国考 省考 考公':'',name,ug,cat,task,grad,pro,x?.words||"",x?.focus||"",x?.skills||"",rules[rule][0],({医:"公共卫生执业医师",护:"护士执业证",社:"社会工作师 社工",研:"GCP",健:"健康管理师",检:"检验技师",公:"招录",师:"执业药师",算:"精算师"})[rule]||"",...topics.flatMap(d=>[d.name,d.en,groupMap[d.group].name,d.skills])].join(' ').toLowerCase();
  return {units,id,name,ug,rule,task,cat,topics,grad,pro,keywords}
 });
 let jobReturn='',jobMode=false,jobFilter='',jobText='',jobId=-1;
 const trayKey='ph-compare-1';
 let chosen=[], certFilter='', related=false;
 try{let ids=JSON.parse(localStorage.getItem(trayKey));if(Array.isArray(ids))chosen=[...new Set(ids.filter(n=>Number.isInteger(n)&&byCareer[n]))].slice(0,3)}catch{}
-const aliases=['预防医学','卫生检验与检疫','食品卫生与营养学','妇幼保健医学','卫生事业管理|公共事业管理','健康管理|健康服务与管理','卫生监督','全球健康学','运动与公共健康','医疗保险','劳动与社会保障','大数据管理与应用','统计学|生物统计','医学信息','食品质量与安全','护理学','临床医学','社会工作','动物医学'];
+const aliases=['预防医学','卫生检验与检疫','食品卫生与营养学','妇幼保健医学','卫生事业管理|公共事业管理','健康管理|健康服务与管理','卫生监督','全球健康学','运动与公共健康','医疗保险','劳动与社会保障','大数据管理与应用','统计学|生物统计','应用统计学','医学信息','食品质量与安全','护理学','临床医学','社会工作','动物医学'];
 function relation(j){
  if(!aliases[major])return '';
+ if(majors[major][0]==='应用统计学'&&appliedRoles.has(j.name))return '统计方法相关，另核对专业要求';
  if(svcMap.has(j.id))return '项目路径，另核对条件';
  if(j.cat===general)return '其他机关职位，核对专业限制';if(j.cat===off)return '查职位表专业代码';if(j.rule==='医'&&![0,3].includes(major))return '';if(j.cat===switchCat)return '跨专业转行参考';
  if(aliases[major].split('|').some(w=>j.ug.includes(w)))return '列有相关本科背景';
@@ -593,7 +603,7 @@ const extraWords={'私立高职专科':'民办高职专科','私立中职中专'
 function rankJob(j){
  const rel=relation(j);
  if((unit&&!j.units.includes(unit))||(related&&!rel)||(jobFilter&&(jobFilter===phys?!isPhys(j):j.cat!==jobFilter))||(certFilter&&certType(j)!==certFilter))return -1;
- let score=related&&rel==='列有相关本科背景'?10:0;
+ let score=related&&rel==='统计方法相关，另核对专业要求'?12:related&&rel==='列有相关本科背景'?10:0;
  for(let word of jobText.trim().toLowerCase().split(/\s+/).filter(Boolean)){
  if(experienceFor(j)&&['党员优先','党员','经验判断'].includes(word)){score++;continue}
  const choices=[word,word.replace('公共卫生医师','公卫医师').replace('儿童保健科','儿保科').replace('公共卫生科','公卫科').replace('医院感染管理科','院感科')];if(Object.prototype.hasOwnProperty.call(extraWords,word))choices.push(extraWords[word]);
