@@ -398,6 +398,19 @@ for(const [dept,task,focus,exercise,topic] of [
  ['宣传办公室','统筹医院新闻、公众沟通与健康科普','健康传播效果评价','将一篇研究摘要改写成患者看得懂的科普稿。',34],
  ['人力资源部','统筹岗位配置、员工培训与绩效评价','卫生人力与员工健康','用虚拟数据分析不同科室人员流动情况。',86]
 ])addCase('医院'+dept+'（中层竞聘）',adminJobs,'事业单位','在职发展路径',needMember,'部分医院中层',hospitalRef,'复旦大学附属儿科医院 2019 年'+dept+'中层竞聘要求中共党员、中级及以上职称。此例供了解在职发展路径，不适用于普通科员或应届生招聘。',[topic,37],task,'公共事业管理、预防医学等可了解，先积累医院工作经历','公共管理学、公共卫生与预防医学','公共管理、公共卫生',focus,'政策解读、跨科室协作、专题报告',exercise);
+const draftHistory=caseRef('湖北省征兵办 · 2019 年女兵定兵原则（历史示例）','https://www.gfbzb.gov.cn/ssts/querybyid.action?artid=1817535268&item=GZDT');
+rules.兵役[1]+=' 历史示例中，湖北省 2019 年女兵定兵在优先征集对象、条件兵和体检情况等因素之后，按党员、团员、群众排序。仅对应当年当地女兵，不能套用到其他批次。';
+rules.兵役.push(draftHistory);
+function memberGuide(u){
+ if(u==='公务员')return '请查招考职位表的政治面貌和备注栏。写明“要求党员”属于报考条件，只有公告明确“党员优先”时才按优先条件理解。';
+ if(u==='事业单位')return '请查招聘岗位表的其他条件。具体岗位是否要求党员、是否同等条件下党员优先，以招聘单位本次公告为准。';
+ if(u===defSvc)return '政治考核与党员优先是两回事。应征看当地当批征集办法，军士、军官和文职分别查对应招录公告及岗位表。';
+ return ''
+}
+function guideFor(j){
+ const tip=memberGuide(j.units.find(u=>['公务员','事业单位',defSvc].includes(u)));
+ return tip&&!politicalLabel(j.rule)?'<p class="caption">'+tip+'</p>':''
+}
 function politicalLabel(rule){return partyCases.get(rule)?.label||(rule==='村队'?preferMember:rule==='村书'?needMember:'')}
 function politicalTag(j){
  const label=politicalLabel(j.rule),scope=partyCases.get(j.rule)?.scope;
@@ -410,7 +423,7 @@ function serviceInfo(j){
 }
 function serviceDetail(j){
  const [label,note,...refs]=rules[j.rule],x=extraPath.get(j.id);
- return '<section class="panel jobinfo" id="jobinfo"><button class="headerlink" id="toJobs">← 返回职业列表</button><p class="caption">'+j.cat+' · '+label+'</p><h2>'+j.name+'</h2>'+politicalTag(j)+'<p>'+j.task+'。</p>'+serviceInfo(j)+'<aside class="note"><b>先核对这些条件</b><p>'+note+'</p><div class="refs">'+refs.map(i=>'<a target="_blank" rel="noopener" href="'+proofLinks[i]+'">'+proofNames[i]+' ↗</a>').join('')+'</div></aside><p class="caption">所列公告供核对项目规则，不代表现正开放报名。服务期满政策、补贴和具体安排按当批文件或协议执行。</p>'+toggleChip(j)+'<div id="tray">'+tray()+'</div><h3>如何准备</h3><p>'+x.skills+'。'+x.exercise+'</p>'+(j.topics.length?'<h3>可继续探索的研究主题</h3><p>'+j.topics.map(t=>t.name).join('、')+'。这些主题不用于判断报名资格。</p>':'')+'<div class="toolrow"><button class="btn" id="againJobs">继续选方向</button>'+(jobReturn?'<button id="backOrigin" class="btn secondary">'+(jobReturn==='result'?'返回测评报告':'返回本科路径')+'</button>':'')+'<button class="btn secondary" id="jobQuiz">做兴趣测评</button></div></section>'
+ return '<section class="panel jobinfo" id="jobinfo"><button class="headerlink" id="toJobs">← 返回职业列表</button><p class="caption">'+j.cat+' · '+label+'</p><h2>'+j.name+'</h2>'+politicalTag(j)+'<p>'+j.task+'。</p>'+serviceInfo(j)+'<aside class="note"><b>先核对这些条件</b><p>'+note+'</p>'+guideFor(j)+'<div class="refs">'+refs.map(i=>'<a target="_blank" rel="noopener" href="'+proofLinks[i]+'">'+proofNames[i]+' ↗</a>').join('')+'</div></aside><p class="caption">所列公告供核对项目规则，不代表现正开放报名。服务期满政策、补贴和具体安排按当批文件或协议执行。</p>'+toggleChip(j)+'<div id="tray">'+tray()+'</div><h3>如何准备</h3><p>'+x.skills+'。'+x.exercise+'</p>'+(j.topics.length?'<h3>可继续探索的研究主题</h3><p>'+j.topics.map(t=>t.name).join('、')+'。这些主题不用于判断报名资格。</p>':'')+'<div class="toolrow"><button class="btn" id="againJobs">继续选方向</button>'+(jobReturn?'<button id="backOrigin" class="btn secondary">'+(jobReturn==='result'?'返回测评报告':'返回本科路径')+'</button>':'')+'<button class="btn secondary" id="jobQuiz">做兴趣测评</button></div></section>'
 }
 const unitGroups=['公务员','事业单位','社区','民营企业','外企','国企','社会组织／NGO','学校','民营医院'];
 let unit='';
@@ -455,7 +468,7 @@ function unitHint(j){
 }
 
 function unitPicker(){
- return '<section class="units"><b>单位类型、工作场景与服务项目</b><div class="tabs">'+['',...unitList].map(u=>unitBtn(u)).join('')+'</div>'+(unit==='学校'||schools.includes(unit)?'<b>学校层次与办学性质</b><div class="tabs">'+schools.map(unitBtn).join('')+'</div>':'')+'<div class="caption"  id="unitsInfo">'+unitText()+'</div></section>'
+ return '<section class="units"><b>单位类型、工作场景与服务项目</b><div class="tabs">'+['',...unitList].map(u=>unitBtn(u)).join('')+'</div>'+(unit==='学校'||schools.includes(unit)?'<b>学校层次与办学性质</b><div class="tabs">'+schools.map(unitBtn).join('')+'</div>':'')+'<div class="caption"  id="unitsInfo">'+unitText()+(memberGuide(unit)?'<p>'+memberGuide(unit)+'</p>':'')+'</div></section>'
 }
 function unitText(){
  if(unit===baseSvc)return '西部计划、三支一扶、研支团和特岗教师的渠道不同。驻村工作队与第一书记通常由单位选派。';
@@ -553,7 +566,7 @@ function linkGate(){
 function jobDetail(j){
  if(svcMap.has(j.id))return serviceDetail(j);
  const [label,note,...refs]=rules[j.rule];
- return '<section class="panel jobinfo" id="jobinfo"><button class="headerlink" id="toJobs">← 返回职业列表</button><p class="caption">'+j.cat+'</p><h2>'+j.name+'</h2>'+politicalTag(j)+'<p>'+j.task+'。</p><div class="unitdesc"><b>'+j.units.join(' · ')+'</b><p>'+unitHint(j)+'</p></div>'+toggleChip(j)+'<div id="tray">'+tray()+'</div><aside class="note"><strong>需要什么证？　'+label+'</strong><p>'+note+'</p><div class="refs">'+refs.map(i=>'<a target="_blank" rel="noopener" href="'+proofLinks[i]+'">'+proofNames[i]+' ↗</a>').join('')+'</div></aside>'+careerExtra(j)+'<h3>可以读什么专业？</h3><p class="caption">按工作内容选出的学习路径。先看目标岗位要求的学历层次与专业代码，硕博栏目供继续深造时参考，涉及执业准入时先核对上方条件。公共管理硕士等项目需另查工作年限，临床、护理等项目需核对前置专业。</p><dl><dt>本科基础</dt><dd>'+j.ug+'</dd><dt>硕士</dt><dd>学硕可查'+j.grad+'。'+(j.pro?'专硕可查'+j.pro+'。':'')+'</dd><dt>博士</dt><dd>有研究或教学计划时，可在'+j.grad+'等学科查找研究团队。'+(j.grad.includes('公共卫生与预防医学')?'也可查开设公共卫生专业博士的院校。':'')+'</dd></dl><h3>'+(j.cat===general?'报考前先做什么？':j.cat===switchCat?'可衔接的公卫课题':'适合深入的研究方向')+'</h3>'+(j.cat===general?'<p>在职位表中先筛学历、学位和专业，保留允许报考的职位，再逐一查备注、基层工作经历和服务年限。上述硕博建议仅供了解工作内容。</p>':'')+j.topics.map((t,i)=>'<details class="group" '+(i?'':'open')+'><summary><b>'+t.name+'</b><small>'+t.en+'</small></summary><p>常用方法 · '+t.methods+'</p><p>能力准备 · '+t.skills+'</p><p>课题示例 · '+t.example+'</p></details>').join('')+([general,off].includes(j.cat)?'<p class="note"><b>查职位表时</b>　先查国家公务员局或省级公务员主管部门发布的当年公告、招考简章和职位表，按招录机关、职位代码核对资格。以上为工作方向示例，不代表当年有对应空缺。</p>':'<p class="note"><b>查招聘公告时</b>　搜索“目标城市＋'+j.name.split('（')[0]+'＋招聘”，核对本科和最高学历限制、学位、工作年限、证书类别与取得期限。读相关方向不会自动获得报考或执业资格。</p>')+'<div class="toolrow"><button class="btn" id="againJobs">继续选职业</button>'+(jobReturn?'<button id="backOrigin" class="btn secondary">'+(jobReturn==='result'?'返回测评报告':'返回本科路径')+'</button>':'')+'<button class="btn secondary" id="jobQuiz">做兴趣测评</button></div></section>'
+ return '<section class="panel jobinfo" id="jobinfo"><button class="headerlink" id="toJobs">← 返回职业列表</button><p class="caption">'+j.cat+'</p><h2>'+j.name+'</h2>'+politicalTag(j)+'<p>'+j.task+'。</p><div class="unitdesc"><b>'+j.units.join(' · ')+'</b><p>'+unitHint(j)+'</p></div>'+toggleChip(j)+'<div id="tray">'+tray()+'</div><aside class="note"><strong>需要什么证？　'+label+'</strong><p>'+note+'</p>'+guideFor(j)+'<div class="refs">'+refs.map(i=>'<a target="_blank" rel="noopener" href="'+proofLinks[i]+'">'+proofNames[i]+' ↗</a>').join('')+'</div></aside>'+careerExtra(j)+'<h3>可以读什么专业？</h3><p class="caption">按工作内容选出的学习路径。先看目标岗位要求的学历层次与专业代码，硕博栏目供继续深造时参考，涉及执业准入时先核对上方条件。公共管理硕士等项目需另查工作年限，临床、护理等项目需核对前置专业。</p><dl><dt>本科基础</dt><dd>'+j.ug+'</dd><dt>硕士</dt><dd>学硕可查'+j.grad+'。'+(j.pro?'专硕可查'+j.pro+'。':'')+'</dd><dt>博士</dt><dd>有研究或教学计划时，可在'+j.grad+'等学科查找研究团队。'+(j.grad.includes('公共卫生与预防医学')?'也可查开设公共卫生专业博士的院校。':'')+'</dd></dl><h3>'+(j.cat===general?'报考前先做什么？':j.cat===switchCat?'可衔接的公卫课题':'适合深入的研究方向')+'</h3>'+(j.cat===general?'<p>在职位表中先筛学历、学位和专业，保留允许报考的职位，再逐一查备注、基层工作经历和服务年限。上述硕博建议仅供了解工作内容。</p>':'')+j.topics.map((t,i)=>'<details class="group" '+(i?'':'open')+'><summary><b>'+t.name+'</b><small>'+t.en+'</small></summary><p>常用方法 · '+t.methods+'</p><p>能力准备 · '+t.skills+'</p><p>课题示例 · '+t.example+'</p></details>').join('')+([general,off].includes(j.cat)?'<p class="note"><b>查职位表时</b>　先查国家公务员局或省级公务员主管部门发布的当年公告、招考简章和职位表，按招录机关、职位代码核对资格。以上为工作方向示例，不代表当年有对应空缺。</p>':'<p class="note"><b>查招聘公告时</b>　搜索“目标城市＋'+j.name.split('（')[0]+'＋招聘”，核对本科和最高学历限制、学位、工作年限、证书类别与取得期限。读相关方向不会自动获得报考或执业资格。</p>')+'<div class="toolrow"><button class="btn" id="againJobs">继续选职业</button>'+(jobReturn?'<button id="backOrigin" class="btn secondary">'+(jobReturn==='result'?'返回测评报告':'返回本科路径')+'</button>':'')+'<button class="btn secondary" id="jobQuiz">做兴趣测评</button></div></section>'
 }
 function quickTray(){return chosen.length?'<button data-up>已选 '+chosen.length+' / 3 · 修改</button><button data-compare '+(chosen.length<2?'disabled':'')+'>查看对比 →</button>':''}
 document.addEventListener('click',e=>{if(e.target.closest('[data-up]'))byId('tray').scrollIntoView()});
