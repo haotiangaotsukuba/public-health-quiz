@@ -41,7 +41,7 @@ function selectedFieldsFor(m){return majors[m][1].split(' ').map(n=>'f'+n)}
 function restoreMajor(record){
  if(!record)return;
  if(record.majorName){const n=majors.findIndex(m=>m[0]===record.majorName);if(n>=0)record.major=n}
- else if(Number.isInteger(record.major)&&record.major>=13&&record.major<=19)record.major++;
+ else if(Number.isInteger(record.major)&&record.major>=13&&record.major<=19)record.major=record.major===19?majors.length-1:record.major+1;
 }
 function snapshot(){return {mode,answers,idx,major,majorName:majors[major]?.[0],allFields:scopeFor().broad}}
 function metrics(pool){
@@ -53,7 +53,7 @@ function buildQuestions(m){const pool=scopeFor();if(m==='intro')return pool.grou
 const duo='<img class="duo" src="duo.webp" alt="" width="1402" height="1122" fetchpriority="high">';
 const art=n=>'<div class="scene s'+(n%4)+' page'+Math.floor(n/4)+'" aria-hidden="true"></div>';
 const sceneIndex=[1,0,7,2,2,9,8,4,4,13,5,0,9,10,1,13,15,14,14,12,0,6,10,7,2,13,6,11,15,7,14,12,6,7,15,5,0,8,2,14];
-const majorScenes=[1,0,4,5,14,7,9,12,7,14,14,2,2,2,2,4,6,10,15,11,13];
+const majorScenes=[1,0,4,5,14,7,9,12,7,14,14,2,2,2,2,4,6,10,15,11,15,13,5,13];
 function fieldScene(q){
  if(q.kind==='style')return art(({data:2,method:14,field:8,wet:0,people:15,policy:12,rapid:10,long:6})[q.target]);
  const d=DIRECTIONS.find(d=>d.id===q.target);
@@ -126,6 +126,9 @@ const majors=[
 ['临床医学','1 3 25 22 17 37','比较患者随访中的不同结局指标','研究临床证据如何在基层卫生服务中推广'],
 ['社会工作','29 33 15 27 35 36','访谈照护者了解家庭支持需求','研究社会支持网络对老年人长期健康的影响'],
 ['动物医学','28 20 2 9 21 7','比较人群和动物健康监测报告的指标口径','评估跨部门协作对人兽共患病防控的作用'],
+['心理学','35 17 36 10 24 33 1','检验学校联结量表在不同年级学生中的测量等值性','用多轮随访区分青少年睡眠与情绪之间的个体差异和个体内变化'],
+['应用心理学','35 17 16 10 29 30 25','评估校园同伴支持活动能否提高学生主动求助的意愿','比较不同学校实施心理健康促进项目的覆盖率、持续性与干预效果'],
+['学前教育','36 10 11 35 16 8','观察幼儿园自由游戏中教师的回应方式与同伴互动','追踪家庭养育与幼儿园环境如何共同影响儿童社会性发展和入学适应'],
 ['其他专业或尚未分专业','1 8 11 21 18 22 5 29','从一个社区健康问题出发，设计一次调查','围绕感兴趣的人群比较不同干预策略的长期效果']
 ];
 restoreMajor(saved);
@@ -374,7 +377,7 @@ for(const [idx,role,rule,ids,f,task,skills,exercise] of [
 [123,'高校实验技术岗','校管',[41,43],7,'管理教学设备、实验教学准备与质量记录','设备管理、实验安全、数据质控','整理一份教学设备维护计划。'],
 [1e3,'学校教务与教学质量管理','校管',[98,59],2,'组织排课、实习协调与教学反馈','教学管理、问卷分析','制作匿名课程反馈报告。']
 ]){
- const levels=idx===1000?schools:idx===123?schools.slice(0,4):idx===45?schools.slice(4):idx===23?schools.slice(2,4):[schools[idx]];
+ const levels=idx===1000?schools.slice():idx===123?schools.slice(0,4):idx===45?schools.slice(4):idx===23?schools.slice(2,4):[schools[idx]];
  const name=(idx<6?schools[idx]+'·':'')+role;
  schoolMap.set(careers.length,levels);
  put(edu,name,rule,ids,task,...fields[f],role,skills,exercise,'高校 教师 学校 '+levels.join(' '));
@@ -520,6 +523,9 @@ function classify(id,r){
  if(partyUnits.has(id))return [partyUnits.get(id)];
  if(svcMap.has(id))return [svcMap.get(id).unit];
  const cat=r[5],name=r[0],u=[];
+ if(r[3]==='心研')return ['事业单位','学校','公办本科','民办本科'];
+ if(r[3]==='心师')return ['中小学','学校','事业单位'];
+ if(r[3]==='幼师')return ['学校','公办幼儿园','民办幼儿园','事业单位'];
  if(cat===off||cat===general)return ['公务员'];
  if(cat===cdc)return ['事业单位'];
  if(cat===ngo)return ['社会组织／NGO'];
@@ -542,9 +548,11 @@ function classify(id,r){
  if(id===45)u.push('中小学');
  return [...new Set(u)]
 }
+schools.push('公办幼儿园','民办幼儿园');
 const unitList=[...unitGroups,'律师事务所','中小学',baseSvc,defSvc];
 const isPhys=j=>j.rule==='医'||j.cat===hospCat;
 function unitHint(j){
+ if(j.rule==='心师'||j.rule==='幼师')return '区分公办与民办、在编与合同聘用，逐项查看学段和任教资格。';
  if(partyUnits.has(j.id))return j.cat===grassroots?'社区招录需核对属地、户籍和合同条件。社区工作者与机构社工岗位分开招聘。':'单位性质与个人编制分开核对。先分清公开招聘、合同聘用和中层竞聘。';
  if(svcMap.has(j.id))return rules[j.rule][0];
  if(j.cat===cdc)return '疾控中心属于事业单位。查事业单位招聘公告和岗位表，区分编制内、合同聘用和项目用工。';
@@ -565,7 +573,7 @@ function unitText(){
  if(unit==='公务员')return '按当年职位表核对。卫生相关机关与其他综合岗位分列，疾控中心请到事业单位查看。';
  if(unit==='事业单位')return '含疾控中心、公立医院、公办学校等。是否有编制及聘用方式以具体招聘公告为准。';
  if(unit==='社区')return '社区是服务场景，可对应基层卫生机构、社会组织或企业等不同雇主。';
- if(schools.includes(unit)||unit==='学校')return '本科与高职专科属于高等教育，中专归入中等职业教育。请看岗位职责和教师资格类别。';
+ if(schools.includes(unit)||unit==='学校')return '可按本科、高职专科、中职中专和幼儿园筛选。中小学另有独立入口。请看岗位职责和教师资格类别。';
  return '切换单位会重置其他筛选，保留对比清单。单位标签仅为就业场景举例。';
 }
 function unitBtn(u){return '<button data-unit="'+u+'" aria-pressed="'+(unit===u)+'" class="'+(unit===u?'active':'')+'">'+(u||'所有单位')+'</button>'}
@@ -575,6 +583,18 @@ function careerExtra(j){
 }
 rules.营技=['医院岗位条件','医院营养技师岗须查岗位表对学历、营养专业、卫生专业技术资格及聘用等级的要求。注册营养技师（DTR）属于学会水平评价，不能直接替代医院招聘要求。',7,30];
 careers.find(r=>r[0]==='医院营养技师')[3]='营技';
+const preschoolRef=caseRef('教育部 · 中华人民共和国学前教育法','https://www.moe.gov.cn/jyb_sjzl/sjzl_zcfg/zcfg_jyfl/202411/t20241108_1161363.html');
+const schoolPsychRef=caseRef('中山市 · 心理健康教育教师招聘示例','https://www.zs.gov.cn/zsfsz/gkmlpt/content/2/2366/post_2366419.html');
+Object.assign(rules,{
+ 心研:['研究岗位要求','核对课题组要求的学历、统计软件、研究伦理培训和项目期限。该岗位以研究为主，不涉及独立临床诊断或治疗。'],
+ 心师:['教师资格','按招聘公告核对学段、教师资格证任教学科、专业目录与取得证书的期限。学校心理健康教育与医疗机构诊疗岗位分别核对。下方为单个学校的招聘示例。',schoolPsychRef],
+ 幼师:['幼儿园教师资格','核对幼儿园教师资格、学历、普通话和当地招聘条件。托育机构的保育岗位与幼儿园教师岗位需分别查阅公告。',preschoolRef],
+ 家教:['项目招聘','核对儿童保护培训、家长工作经验和项目评估能力。如岗位兼任学校教学工作，另查相应教师资格要求。']
+});
+put('心理与儿童发展','心理学研究助理','心研',[96,120,60],'整理匿名问卷、检验量表信度并协助随访','心理学、应用心理学、统计学等','心理学、公共卫生与预防医学','应用心理、公共卫生','心理测量、行为与健康','量表评价、数据清理、纵向分析','用模拟数据比较不同年龄组的问卷缺失情况。','心理统计 发展心理学');
+put(edu,'中小学心理健康教育教师','心师',[120,31,18],'设计心理健康课程，组织班级活动并协调家校支持','心理学、应用心理学等，按学段和岗位目录核对','心理学、教育学','教育、应用心理','学校联结、心理健康教育','课堂设计、家校沟通、转介协作','设计一节帮助新生适应校园生活的班会课。','心理老师 心理教师');
+put(edu,'幼儿园教师','幼师',[97,17,98],'组织游戏活动，观察幼儿发展并与家长沟通','学前教育等，按招聘公告核对','教育学、心理学','教育、应用心理','游戏与社会性发展、家园共育','儿童观察、活动设计、家园沟通','根据虚构的游戏场景写一份不带评价的观察记录。','幼师 幼教');
+put(ngo,'家庭教育项目专员','家教',[97,98,95],'组织亲子活动和家长工作坊，评估家庭参与情况','学前教育、心理学、应用心理学、社会工作等','教育学、心理学、社会学','教育、应用心理、社会工作','家庭养育、亲子互动','家长访谈、活动组织、项目评价','拟一份亲子阅读活动计划，列出两项评价指标。','亲职教育 家庭支持');
 const appliedRoles=new Set(['疾控数据分析师','统计编程师（SAS／R）','真实世界研究分析师（RWE）','生物统计师','卫生经济与结局研究员（HEOR）','商业健康险精算分析师','公益项目监测与评估官员（M&E）','统计部门·经济调查与统计分析','互联网与商业数据分析师（转码）']);
 const byCareer=careers.map((r,id)=>{
  const [name,ug,ids,rule,task,cat]=r,topics=ids.map(i=>DIRECTIONS[i]);
@@ -587,7 +607,7 @@ let jobReturn='',jobMode=false,jobFilter='',jobText='',jobId=-1;
 const trayKey='ph-compare-1';
 let chosen=[], certFilter='', related=false;
 try{let ids=JSON.parse(localStorage.getItem(trayKey));if(Array.isArray(ids))chosen=[...new Set(ids.filter(n=>Number.isInteger(n)&&byCareer[n]))].slice(0,3)}catch{}
-const aliases=['预防医学','卫生检验与检疫','食品卫生与营养学','妇幼保健医学','卫生事业管理|公共事业管理','健康管理|健康服务与管理','卫生监督','全球健康学','运动与公共健康','医疗保险','劳动与社会保障','大数据管理与应用','统计学|生物统计','应用统计学','医学信息','食品质量与安全','护理学','临床医学','社会工作','动物医学'];
+const aliases=['预防医学','卫生检验与检疫','食品卫生与营养学','妇幼保健医学','卫生事业管理|公共事业管理','健康管理|健康服务与管理','卫生监督','全球健康学','运动与公共健康','医疗保险','劳动与社会保障','大数据管理与应用','统计学|生物统计','应用统计学','医学信息','食品质量与安全','护理学','临床医学','社会工作','动物医学','心理学','应用心理学|心理学','学前教育|幼儿教育'];
 function relation(j){
  if(!aliases[major])return '';
  if(majors[major][0]==='应用统计学'&&appliedRoles.has(j.name))return '统计方法相关，另核对专业要求';
@@ -599,7 +619,7 @@ function relation(j){
  if(workExamples[majors[major][0]]?.includes(j.id))return '所学内容相关，另核对条件';
  return j.topics.some(t=>selectedFields().includes(t.group))?'研究主题相近':''
 }
-const certType=j=>svcMap.has(j.id)?(j.cat==='驻村选派'?'单位选派':j.cat==='参军入伍'?'应征与选拔':j.cat==='军队文职'?'文职招考':'基层项目报名'):[off,general].includes(j.cat)?'公务员招录':j.rule==='事'?'事业单位招聘':['注技','注营'].includes(j.rule)?'学会水平评价':['中教','实训'].includes(j.rule)?'执业或任教资格':j.rule==='代表'?'资质与备案':j.cat===hospCat||['律师','医','临','护','师','诊','教'].includes(j.rule)?'执业或任教资格':['数','社','营','健','算','检','营技'].includes(j.rule)?'职称与能力评价':['研','码','食','职'].includes(j.rule)?'培训与考核':'按岗位核对';
+const certType=j=>svcMap.has(j.id)?(j.cat==='驻村选派'?'单位选派':j.cat==='参军入伍'?'应征与选拔':j.cat==='军队文职'?'文职招考':'基层项目报名'):[off,general].includes(j.cat)?'公务员招录':j.rule==='事'?'事业单位招聘':['注技','注营'].includes(j.rule)?'学会水平评价':['中教','实训','幼师','心师'].includes(j.rule)?'执业或任教资格':j.rule==='代表'?'资质与备案':j.cat===hospCat||['律师','医','临','护','师','诊','教'].includes(j.rule)?'执业或任教资格':['数','社','营','健','算','检','营技'].includes(j.rule)?'职称与能力评价':['研','码','食','职'].includes(j.rule)?'培训与考核':'按岗位核对';
 const extraWords={'私立高职专科':'民办高职专科','私立中职中专':'民办中职中专','大专':'高职专科','疾控局机关':'疾控局','卫健局机关':'卫健局','公办专科':'公办高职专科','民办专科':'民办高职专科','民办中专':'民办中职中专','公办中专':'公办中职中专','外资企业':'外企','私立企业':'民营企业','私立':'民办','卫健局':'卫健委','疾病预防控制局':'疾控局','疾控中心':'疾控中心','事业编':'事业单位','营养技师':'营养技师','ngo':'非政府组织','医院公共卫生医师':'医院公卫医师','公卫科公卫医师':'医院公卫科公卫医师','公共卫生科公卫医师':'医院公卫科公卫医师','公卫医师':'公共卫生医师','儿保':'儿童保健','转行':'转行与跨行业','社工':'社会工作','公卫':'公共卫生','营养科':'临床营养','卫检':'卫生检验','预防兽医':'兽医','流调':'现场流行病学','药企':'药品','长护险':'长期护理保险','院感':'医院感染','生统':'生物统计','养老院':'养老','卫生事业管理':'卫生事业管理','ai':'人工智能'};
 function rankJob(j){
  const rel=relation(j);
@@ -729,7 +749,10 @@ const workExamples = {
  "护理学":[51,21,26,52,53,56,76,106,25],
  "临床医学":[26,27,34,20,45,36,64,78,25],
  "社会工作":[54,55,53,114,117,118,119,121,109],
- "动物医学":[67,66,132,17,11,131,71,18,13]
+ "动物医学":[67,66,132,17,11,131,71,18,13],
+ "心理学":[189,47,46,75,190,63,60,110,192],
+ "应用心理学":[190,47,192,189,48,53,114,117,105],
+ "学前教育":[191,77,46,192,114,44,48,115,110]
 };
 function exampleJobs(){
  return (workExamples[majors[major]?.[0]]||[]).map(i=>byCareer[i])
