@@ -16,6 +16,8 @@ English and Japanese editions cover the quiz, results, field guide and career di
 
 | 你想解决的问题 | 首页入口 | 可以怎么用 |
 | --- | --- | --- |
+| 我想了解研究兴趣 | [兴趣测评](https://haotiangaotsukuba.github.io/public-health-quiz/#interest-quiz) | 可选本科专业，也可直接在全部领域中选择入门、初探或深入版。 |
+| 我还没想好做什么工作 | [职业测评](https://haotiangaotsukuba.github.io/public-health-quiz/#career-quiz) | 无需选择专业。对 12 个工作场景逐一表达兴趣，按兴趣查看 36 个岗位示例，再从岗位反查升学和资格要求。结果只供探索，不作能力或资格判断。 |
 | 我学的是预防医学，除了疾控还能做什么？ | 从本科专业出发 | 选择本科专业，浏览硕博方向，或通过兴趣测评了解自己喜欢的研究任务。 |
 | 我想进医院院感科，现在该准备什么？ | 从目标职业倒推 | 搜索「院感」，查看不同岗位的工作内容、专业背景和执业要求，最多可同时对比 3 个方向。 |
 
@@ -52,7 +54,7 @@ AI 辅助整理的内容可能存在遗漏或错误。涉及报考资格、执�
 python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-网站使用原生 HTML、CSS 和 JavaScript，无需构建。答题进度和职业对比清单保存在当前浏览器的本地存储中，清除站点数据后可能丢失。
+网站使用原生 HTML、CSS 和 JavaScript，无需构建。职业测评在当前标签页暂存。研究方向测评进度和职业对比清单保存在当前浏览器的本地存储中，清除站点数据后可能丢失。
 
 ## 作者
 

@@ -10,11 +10,18 @@ selector.onchange=()=>{
  location.reload()
 };
 function restore(study,jobs,guide){
- if(!last)return;
+ if(!last){
+ const hash=typeof location==='undefined'?'':location.hash;
+ if(hash==='#interest-quiz')interestMenu();
+ if(hash==='#career-quiz')cqRender();
+ return
+ }
  restoreMajor(last);
  if(majors[last.major])major=last.major;
  allFields=!!last.allFields;
  if(['intro','quick','full'].includes(last.mode))mode=last.mode;
+ if(last.view==='interest'){interestMenu();return}
+ if(['careerTest','careerReport'].includes(last.view)){cqRender();return}
  if(['quiz','result'].includes(last.view)&&saved){start(true);return}
  if(['jobs','compare'].includes(last.view)){jobs();return}
  if(last.view==='guide'){guide();return}
@@ -52,6 +59,7 @@ bio[2].textContent=L('My work focuses on healthy ageing, older adults’ health 
 bio[3].textContent=L('I hope you find a question you want to explore.','身近な疑問から、取り組んでみたい研究や仕事を見つけてください。');
 document.querySelector('.footer').textContent=L('Interest exploration only · Not a validated assessment','興味を探るための参考ツールです。妥当性の検証は行っていません。');
 set('brandHome',()=>{major=-1;go(landing)});set('book',()=>go(catalogue));set('methodLink',()=>go(about));
+interestNames=M;cqLabels=J;cqHome=()=>{major=-1;go(landing)};cqBrowse=()=>go(jobsPage);
 function landing(){
  view='home';el.innerHTML=cover(L('FIELD NOTES　/　VOL. 01','公衆衛生探究ノート　/　VOL. 01'),L('Public health opens doors.','公衆衛生を学んだら、'),L('Where will you go?','次はどこへ？'),L('Visit a neighbourhood, step into a lab or explore a dataset. Which kind of work would you like to try?','地域を歩く、実験室で調べる、データを読み解く。あなたなら、どんな仕事を体験してみたいですか？'),A,B,'<div id="pickBox" hidden><label for="major">'+A+'</label><select id="major"><option disabled selected>— '+L('Choose a major','専攻を選択')+' —</option>'+op(M,-1)+'</select></div>')+(saved&&Object.keys(saved.answers||{}).length?btn('resume',L('Resume saved quiz','前回の続きから')):'')+fieldDiary(ja?2:1);bindDiary(ja?2:1,gn,topic);
  set('viaMajor',()=>{byId('pickBox').hidden=false;byId('major').focus()});set('viaJob',()=>go(jobsPage));byId('major').onchange=()=>{major=+byId('major').value;allFields=false;go(studyPage)};
@@ -59,7 +67,7 @@ function landing(){
 }
 function about(){
  view='method';el.innerHTML='<section class="panel"><h1>'+info+'</h1><p>'+L('Explore 40 fields and 140 research topics. The default scope follows your major. Switch to all fields for a wider view. Your major carries no points.','40分野・140テーマを収録しています。専攻に関連する分野から始め、全分野にも切り替えられます。専攻自体は得点に影響しません。')+'</p><p>'+L('First steps asks about one task per field. Longer quizzes combine interest in a topic (75%) and preferences for its working styles (25%). Field scores average the topic scores. Scores describe your answers, not your ability.','入門では各分野の作業を一つずつ取り上げます。ほかの2種類ではテーマへの興味75％と関連する作業への好み25％を合算し、テーマの平均を分野の得点とします。能力を測るものではありません。')+'</p><p>'+L('English and Japanese use adapted prompts. These versions have not been validated for comparisons across languages. Progress is saved in this browser. Open the Chinese edition for source links and detailed regulations.','英語版と日本語版は質問文を調整しています。言語間の得点の比較可能性は検証していません。進捗はこのブラウザに保存されます。出典や制度の詳細は中国語版で確認できます。')+'</p><p>'+caution+'</p>'+btn('home',homeLabel)+' '+btn('clear',L('Clear saved answers','回答を削除'))+'</section>';
- set('home',()=>go(landing));set('clear',()=>{if(confirm(L('Delete saved answers?','回答を削除しますか？'))){saved=null;answers={};try{localStorage.removeItem(key)}catch{}go(landing)}})
+ set('home',()=>go(landing));set('clear',()=>{if(confirm(L('Delete saved answers?','回答を削除しますか？'))){saved=null;answers={};cqReset();try{localStorage.removeItem(key)}catch{}go(landing)}})
 }
 function block(g){
  return '<details class="group"><summary>'+gn(g)+'</summary><p>'+L('Try this: ','体験例　')+task(g)+'</p>'+DIRECTIONS.filter(d=>d.group===g.id).map(d=>'<p><b>'+topic(d)+'</b><br><small>'+d.styles.map(sn).join(' / ')+'</small></p>').join('')+'<details lang="zh"><summary>'+cn+'</summary>'+route(g)+'</details></details>'
@@ -72,7 +80,7 @@ function catalogue(){
 function studyPage(){
  const paths=workPanel({title:j=>J[j.id],place:j=>j.units.slice(0,2).map(u=>U[jobsUnits.indexOf(u)]).join(' · '),desc:j=>j.topics.length?L('Related topic: ','関連テーマ　')+topic(j.topics[0]):L('Check the position code and degree requirements.','募集区分と専攻の要件を確認してください。'),link:L('Role details','仕事の詳細')});
  view='home';const p=scopeFor(),n=p.topics.length+p.styles.length;
- el.innerHTML='<section class="hero"><div><div class="eyebrow">'+study+'</div><h1>'+M[major]+'</h1><select id="major" aria-label="'+A+'">'+op(M,major)+'</select><div class="tabs">'+[L('Related fields','専攻関連分野'),all].map((t,i)=>'<button data-range="'+i+'" class="'+(p.broad===!!i?'active':'')+'">'+t+'</button>').join('')+'</div></div><div class="compass">'+art(majorScenes[major])+'</div></section>'+paths+'<div class="metric-row">'+[p.groups.length,p.topics.length,p.styles.length].map((v,i)=>'<div class="metric"><strong>'+v+'</strong><span>'+split('Fields|Research topics|Work styles','分野|研究テーマ|作業スタイル')[i]+'</span></div>').join('')+'</div><h2>'+L('Choose a quiz','診断を選ぶ')+'</h2><div class="modes">'+modes.map((t,i)=>'<button data-test="'+i+'" class="choice"><strong>'+t+' →</strong><small>'+[p.groups.length,n,n*2][i]+L(' questions',' 問')+'</small></button>').join('')+'</div><div class="toolrow">'+btn('toJobs',B)+'</div><h2>'+L('Master’s and doctoral research','修士・博士の研究テーマ')+'</h2><p>'+caution+'</p><div class="groups">'+p.groups.map(block).join('')+'</div>';
+ el.innerHTML='<section class="hero"><div><div class="eyebrow">'+study+'</div><h1>'+M[major]+'</h1><select id="major" aria-label="'+A+'">'+op(M,major)+'</select>'+quizLinks()+'<div class="tabs">'+[L('Related fields','専攻関連分野'),all].map((t,i)=>'<button data-range="'+i+'" class="'+(p.broad===!!i?'active':'')+'">'+t+'</button>').join('')+'</div></div><div class="compass">'+art(majorScenes[major])+'</div></section>'+paths+'<div class="metric-row">'+[p.groups.length,p.topics.length,p.styles.length].map((v,i)=>'<div class="metric"><strong>'+v+'</strong><span>'+split('Fields|Research topics|Work styles','分野|研究テーマ|作業スタイル')[i]+'</span></div>').join('')+'</div><h2>'+L('Choose a quiz','診断を選ぶ')+'</h2><div class="modes">'+modes.map((t,i)=>'<button data-test="'+i+'" class="choice"><strong>'+t+' →</strong><small>'+[p.groups.length,n,n*2][i]+L(' questions',' 問')+'</small></button>').join('')+'</div><div class="toolrow">'+btn('toJobs',B)+'</div><h2>'+L('Master’s and doctoral research','修士・博士の研究テーマ')+'</h2><p>'+caution+'</p><div class="groups">'+p.groups.map(block).join('')+'</div>';
  byId('major').onchange=()=>{major=+byId('major').value;allFields=false;studyPage()};
  if(major===M.length-1)el.querySelector('[data-range="0"]').hidden=true;
  el.querySelectorAll('[data-range]').forEach(b=>b.onclick=()=>{allFields=!!+b.dataset.range;studyPage()});
@@ -99,7 +107,7 @@ result=function(){
 const marks=split('CPC membership required|CPC members preferred|Some postings','中国共産党員に限定|中国共産党員優先|一部の募集例');
 function jobsPage(){
  view='jobs';let list=[],picks=chosen.slice();
- el.innerHTML='<div class="hero"><div><div class="eyebrow">'+B+'</div><h1>'+L('Where could you work?','どんな仕事がある？')+'</h1><p>'+caution+'</p>'+btn('home',A)+'</div><div class="compass">'+art(2)+'</div></div><div class="tools"><input type="search" id="find" placeholder="'+L('Search roles and topics','仕事・テーマを検索')+'"><select id="sector" aria-label="'+B+'"><option value="-1">'+L('All settings','すべての勤務先')+'</option>'+op(U.slice(0,13),-1)+'</select><select hidden id="school" aria-label="'+U[7]+'"><option value="-1">'+U[7]+'</option>'+op(U.slice(13),-1)+'</select></div><div class="toolrow" id="review"></div><p id="num"></p><div id="cards" class="groups"></div>';
+ el.innerHTML='<div class="hero"><div><div class="eyebrow">'+B+'</div><h1>'+L('Where could you work?','どんな仕事がある？')+'</h1>'+quizLinks()+'<p>'+caution+'</p>'+btn('home',A)+'</div><div class="compass">'+art(2)+'</div></div><div class="tools"><input type="search" id="find" placeholder="'+L('Search roles and topics','仕事・テーマを検索')+'"><select id="sector" aria-label="'+B+'"><option value="-1">'+L('All settings','すべての勤務先')+'</option>'+op(U.slice(0,13),-1)+'</select><select hidden id="school" aria-label="'+U[7]+'"><option value="-1">'+U[7]+'</option>'+op(U.slice(13),-1)+'</select></div><div class="toolrow" id="review"></div><p id="num"></p><div id="cards" class="groups"></div>';
  const card=j=>{
  let flag=politicalLabel(j.rule);
  return '<details class="group"><summary>'+J[j.id]+'</summary><small>'+j.name+'</small><p>'+j.units.map(u=>U[jobsUnits.indexOf(u)]).join(' · ')+'</p>'+(flag?'<p>'+(partyCases.has(j.rule)?marks[2]+' · ':'')+marks[+(flag===preferMember)]+'</p>':'')+'<b>'+L('Related research','関連研究')+'</b><ul>'+j.topics.map(d=>'<li>'+topic(d)+'</li>').join('')+'</ul><b>'+L('Fields to explore','進学の参考分野')+'</b><p>'+[...new Set(j.topics.map(d=>gn(groupMap[d.group])))].join(' / ')+'</p><details lang="zh"><summary>'+cn+'</summary><p>'+j.task+'</p><p>'+j.ug+'</p><p>'+j.grad+' · '+j.pro+'</p><p>'+rules[j.rule][1]+'</p>'+rules[j.rule].slice(2).map(i=>'<p><a href="'+proofLinks[i]+'" target="_blank" rel="noopener">'+proofNames[i]+' ↗</a></p>').join('')+'</details></details>'
@@ -122,8 +130,9 @@ function jobsPage(){
  }}
  byId('sector').onchange=()=>{byId('school').value='-1';show()};byId('school').onchange=show;byId('find').oninput=show;set('home',()=>go(landing));show()
 }
-el.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(b){e.stopPropagation();const i=+b.dataset.jump,fromMajor=b.closest('#majorJobs');jobsPage();byId('find').value=J[i];byId('find').oninput();const details=Array.from(byId('cards').querySelectorAll('article')).find(a=>a.querySelector('input')?.dataset.check===String(i))?.querySelector('details');if(details)details.open=true;
- if(fromMajor){byId('home').textContent='← '+M[major];set('home',()=>{studyPage();returnToWork(i)})}
+el.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(b){e.stopPropagation();const i=+b.dataset.jump,fromMajor=b.closest('#majorJobs'),fromCareer=view==='careerReport';jobsPage();byId('find').value=J[i];byId('find').oninput();const details=Array.from(byId('cards').querySelectorAll('article')).find(a=>a.querySelector('input')?.dataset.check===String(i))?.querySelector('details');if(details)details.open=true;
+ if(fromCareer){byId('home').textContent=L('← Career quiz results','← 職業診断の結果');set('home',()=>cqReturn(i))}
+ else if(fromMajor){byId('home').textContent='← '+M[major];set('home',()=>{studyPage();returnToWork(i)})}
  scrollTop()}});
 landing();restore(studyPage,jobsPage,catalogue)
 })();
