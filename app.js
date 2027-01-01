@@ -81,7 +81,19 @@ const fieldCards=[
 function fieldDiary(l=0){
  return '<section class="diary"><div class="diarytop"><h2>'+['公卫现场','Field notes','公衆衛生の現場'][l]+'</h2><div><button id="diaryPrev" aria-label="'+['上一组','Previous','前へ'][l]+'">←</button><span id="diaryNum" aria-live="polite"></span><button id="diaryNext" aria-label="'+['下一组','Next','次へ'][l]+'">→</button></div></div><div id="diaryList"></div><dialog id="diaryDialog" aria-labelledby="diaryTitle"></dialog></section>'
 }
-function bindDiary(l=0,name=g=>g.name,topicName=d=>d.name){
+let diaryOrigin=null;
+function diaryTopic(d,g,l,name,topicName,styleName){
+ const t=(zh,en,ja)=>[zh,en,ja][l];
+ const exact=byCareer.filter(j=>j.topics.includes(d));
+ const jobs=(exact.length?exact:byCareer.filter(j=>j.topics.some(x=>x.group===d.group))).slice(0,6);
+ const parts=[['研究内容',d.items.join('；')],['常用方法',d.methods],['能力准备',d.skills],['工作场景',d.venues],['选题示例',d.example],['硕士阶段可查',degreeNames(g,false)],['博士阶段可查',degreeNames(g,true)]];
+ const info='<dl lang="zh-CN">'+parts.map(([k,v])=>'<dt>'+k+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl><p class="caption" lang="zh-CN">升学路径按所属领域列举。报考和执业条件请核对学校及招聘单位当年公告。</p>';
+ return '<button type="button" class="diaryBack">← '+t('返回方向列表','Back to topics','テーマ一覧に戻る')+'</button>'+
+ '<h2 tabindex="-1" id="diaryTopicTitle">'+esc(topicName(d))+'</h2><p class="caption">'+esc(l===1?d.name:d.en)+'</p><p>'+esc(name(g))+' · '+esc(d.styles.map(styleName).join(' / '))+'</p>'+
+ (l?'<details lang="zh-CN" open><summary>'+t('','Research and degree details in Chinese','研究・進学の詳細（中国語）')+'</summary>'+info+'</details>':info)+
+ (jobs.length?'<h3>'+ (exact.length?t('相关职业','Related careers','関連する仕事'):t('同一领域的职业','Careers in this field','同じ分野の仕事'))+'</h3>'+jobs.map(j=>'<button class="diaryRow" type="button" data-jump="'+j.id+'"><span>'+esc(l?cqLabels[j.id]:j.name)+'</span><span aria-hidden="true">→</span></button>').join(''):'')
+}
+function bindDiary(l=0,name=g=>g.name,topicName=d=>d.name,styleName=k=>styleMap[k]){
  let page=0;
  const dialog=byId('diaryDialog');
  function draw(){
@@ -90,13 +102,40 @@ function bindDiary(l=0,name=g=>g.name,topicName=d=>d.name){
  }
  byId('diaryPrev').onclick=()=>{page=(page+4)%5;draw()};
  byId('diaryNext').onclick=()=>{page=(page+1)%5;draw()};
- byId('diaryList').onclick=e=>{
- const b=e.target.closest('[data-diary]');if(!b)return;
- const [n,id,...q]=fieldCards[+b.dataset.diary],g=groupMap['f'+id];
- dialog.innerHTML='<form method="dialog"><button aria-label="'+['关闭','Close','閉じる'][l]+'">×</button></form>'+art(n)+'<h2 id="diaryTitle">'+q[l]+'</h2><b>'+name(g)+'</b><p>'+['可以探索的方向','Research topics','研究テーマ'][l]+'</p><ul>'+DIRECTIONS.filter(d=>d.group===g.id).map(d=>'<li>'+topicName(d)+'</li>').join('')+'</ul>';
- dialog.showModal()
+ function openScene(index){
+ const [n,id,...q]=fieldCards[index],g=groupMap['f'+id];
+ const topics=DIRECTIONS.filter(d=>d.group===g.id);
+ dialog.setAttribute('aria-labelledby','diaryTitle');
+ dialog.innerHTML='<form method="dialog"><button aria-label="'+['关闭','Close','閉じる'][l]+'">×</button></form><div class="diaryMenu">'+art(n)+'<h2 id="diaryTitle">'+q[l]+'</h2><b>'+esc(name(g))+'</b><p>'+['点击查看研究方向','Choose a research topic','研究テーマを選ぶ'][l]+'</p>'+topics.map(d=>'<button type="button" class="diaryRow" data-topic="'+d.id+'"><span>'+esc(topicName(d))+'</span><span aria-hidden="true">→</span></button>').join('')+'</div><div class="diaryTopic" hidden></div>';
+ const menu=dialog.querySelector('.diaryMenu'),detail=dialog.querySelector('.diaryTopic');
+ let offset=0,selected;
+ dialog.onclick=e=>{
+  const btn=e.target.closest('[data-topic]');
+  if(btn){
+   const d=topics.find(x=>x.id===btn.dataset.topic);if(!d)return;
+   selected=btn;offset=dialog.scrollTop;
+   detail.innerHTML=diaryTopic(d,g,l,name,topicName,styleName);
+   menu.hidden=true;detail.hidden=false;dialog.setAttribute('aria-labelledby','diaryTopicTitle');
+   dialog.scrollTop=0;detail.querySelector('h2').focus({preventScroll:true});
+  }else if(e.target.closest('.diaryBack')){
+   detail.hidden=true;menu.hidden=false;dialog.setAttribute('aria-labelledby','diaryTitle');
+   dialog.scrollTop=offset;selected.focus({preventScroll:true});
+  }else if(e.target.closest('[data-jump]')){
+   diaryOrigin={index,topic:selected.dataset.topic,top:dialog.scrollTop,offset};
+   dialog.close()
+  }
  };
- draw()
+ dialog.showModal();dialog.scrollTop=0
+ }
+ byId('diaryList').onclick=e=>{const b=e.target.closest('[data-diary]');if(b)openScene(+b.dataset.diary)};
+ const origin=diaryOrigin;diaryOrigin=null;
+ if(origin)page=Math.floor(origin.index/3);
+ draw();
+ if(origin){
+  const card=document.querySelector('[data-diary="'+origin.index+'"]');
+  card.scrollIntoView({block:'center'});card.focus({preventScroll:true});openScene(origin.index);
+  dialog.scrollTop=origin.offset;dialog.querySelector('[data-topic="'+origin.topic+'"]').click();dialog.scrollTop=origin.top
+ }
 }
 // A separate, task-based career explorer. No research quiz answers are reused.
 const cqKey='ph-job-tasks-1';
@@ -821,7 +860,11 @@ function careerHome(){
  el.innerHTML='<section class="hero"><div><div class="eyebrow">公卫探索手册　/　职业篇</div><h1>进入公共卫生学院之后</h1>'+gateways()+quizLinks()+'<p>先看单位，再选方向。这里有 '+careers.length+' 个职业与服务方向，可以并排比较。</p></div><div class="compass">'+art(2)+'</div></section>'+(jobId>=0?jobDetail(byCareer[jobId]):'<section id="jobHub"><h2>你想从事什么职业？</h2><div id="tray" aria-live="polite">'+tray()+'</div><input type="search" id="jobFind" aria-label="搜索职业或专业" placeholder="搜职业、专业、要求党员或党员优先…" value="'+esc(jobText)+'"><button id="jumpJobs"></button>'+unitPicker()+'<div class="toolsjob"><select id="certfilter" aria-label="按证书要求筛选">'+['',...new Set(byCareer.map(certType))].map(c=>'<option value="'+c+'" '+(certFilter===c?'selected':'')+'>'+(c||'全部证书要求')+'</option>').join('')+'</select>'+(aliases[major]?'<label><input type="checkbox" id="matching" '+(related?'checked':'')+'> 查看'+majors[major][0]+'相关岗位及转行选择</label>':'')+'</div><div class="caption" id="matchnote" '+(related?'':'hidden')+'>按本科名称和共同研究主题筛选，另保留跨专业转行选项。相关性仅供探索，请单独核对专业代码和岗位准入条件。</div><b class="joblabel">工作方向</b><div class="tabs" id="cats">'+categories().map(c=>'<button data-cat="'+c+'" class="'+(jobFilter===c?'active':'')+'">'+(c||'全部方向')+'</button>').join('')+'</div><div class="jobbar"><span id="jobCount" aria-live="polite"></span><button id="backFilters" class="headerlink">返回筛选 ↑</button><button id="clearJob" class="headerlink">清除筛选</button></div><div class="groups" id="jobList"></div><div id="floatCompare">'+quickTray()+'</div></section>');
  linkGate();
  if(jobId>=0){
- if(jobReturn==='careerReport'){
+ if(jobReturn==='diary'){
+ const origin=diaryOrigin;diaryOrigin=null;
+ byId('toJobs').textContent=byId('backOrigin').textContent='← 返回研究方向';
+ byId('toJobs').onclick=byId('backOrigin').onclick=()=>{jobId=-1;jobReturn='';major=-1;diaryOrigin=origin;home()}
+ }else if(jobReturn==='careerReport'){
  const id=jobId;
  byId('toJobs').textContent=byId('backOrigin').textContent='← 返回职业测评结果';
  byId('toJobs').onclick=byId('backOrigin').onclick=()=>{jobId=-1;jobReturn='';cqReturn(id)}
@@ -831,7 +874,7 @@ function careerHome(){
  byId('toJobs').onclick=byId('backOrigin').onclick=()=>{jobId=-1;jobReturn='';home();returnToWork(id)}
  }else if(jobReturn)byId('backOrigin').onclick=()=>{jobReturn==='result'?result():home();scrollTop()};
  byId('againJobs').onclick=()=>{const last=jobId;jobReturn="";jobId=-1;careerHome();const card=document.querySelector('[data-career="'+last+'"]');if(card)card.focus();else byId('jobHub').scrollIntoView()};
- if(!['work','careerReport'].includes(jobReturn))byId('toJobs').onclick=byId('againJobs').onclick;
+ if(!['work','careerReport','diary'].includes(jobReturn))byId('toJobs').onclick=byId('againJobs').onclick;
  byId('jobQuiz').textContent='职业测评';byId('jobQuiz').onclick=cqRender;byId('jobQuiz').insertAdjacentHTML('afterend','<button class="btn secondary" data-interest>兴趣测评</button>');return}
  byId('certfilter').onchange=e=>{certFilter=e.target.value;jobCards()};
  if(aliases[major])byId('matching').onchange=e=>{related=e.target.checked;byId('matchnote').hidden=!related;jobCards()};
@@ -951,7 +994,7 @@ function jobRefs(g){
 }
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-jump]');if(!b)return;
- jobReturn=b.closest('#majorJobs')?'work':view;related=false;unit=jobFilter=jobText=certFilter='';jobId=+b.dataset.jump;careerHome();byId('jobinfo').scrollIntoView()
+ jobReturn=b.closest('#diaryDialog')?'diary':b.closest('#majorJobs')?'work':view;related=false;unit=jobFilter=jobText=certFilter='';jobId=+b.dataset.jump;careerHome();byId('jobinfo').scrollIntoView()
 });
 function picker(){
 return '<label for="major">01　选择你的本科专业</label><select id="major"><option value="-1" disabled '+(major<0?'selected':'')+'>请选择本科专业</option>'+majors.map(([name],i)=>'<option value="'+i+'" '+(major===i?'selected':'')+'>'+name+'</option>').join('')+'</select><button class="btn light" id="goDegree">'+(major<0?'不选专业，浏览全部方向 ↓':'查看升学路径 ↓')+'</button>'

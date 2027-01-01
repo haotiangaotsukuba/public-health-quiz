@@ -61,7 +61,7 @@ document.querySelector('.footer').textContent=L('Interest exploration only · No
 set('brandHome',()=>{major=-1;go(landing)});set('book',()=>go(catalogue));set('methodLink',()=>go(about));
 interestNames=M;cqLabels=J;cqHome=()=>{major=-1;go(landing)};cqBrowse=()=>go(jobsPage);
 function landing(){
- view='home';el.innerHTML=cover(L('FIELD NOTES　/　VOL. 01','公衆衛生探究ノート　/　VOL. 01'),L('Public health opens doors.','公衆衛生を学んだら、'),L('Where will you go?','次はどこへ？'),L('Visit a neighbourhood, step into a lab or explore a dataset. Which kind of work would you like to try?','地域を歩く、実験室で調べる、データを読み解く。あなたなら、どんな仕事を体験してみたいですか？'),A,B,'<div id="pickBox" hidden><label for="major">'+A+'</label><select id="major"><option disabled selected>— '+L('Choose a major','専攻を選択')+' —</option>'+op(M,-1)+'</select></div>')+(saved&&Object.keys(saved.answers||{}).length?btn('resume',L('Resume saved quiz','前回の続きから')):'')+fieldDiary(ja?2:1);bindDiary(ja?2:1,gn,topic);
+ view='home';el.innerHTML=cover(L('FIELD NOTES　/　VOL. 01','公衆衛生探究ノート　/　VOL. 01'),L('Public health opens doors.','公衆衛生を学んだら、'),L('Where will you go?','次はどこへ？'),L('Visit a neighbourhood, step into a lab or explore a dataset. Which kind of work would you like to try?','地域を歩く、実験室で調べる、データを読み解く。あなたなら、どんな仕事を体験してみたいですか？'),A,B,'<div id="pickBox" hidden><label for="major">'+A+'</label><select id="major"><option disabled selected>— '+L('Choose a major','専攻を選択')+' —</option>'+op(M,-1)+'</select></div>')+(saved&&Object.keys(saved.answers||{}).length?btn('resume',L('Resume saved quiz','前回の続きから')):'')+fieldDiary(ja?2:1);bindDiary(ja?2:1,gn,topic,sn);
  set('viaMajor',()=>{byId('pickBox').hidden=false;byId('major').focus()});set('viaJob',()=>go(jobsPage));byId('major').onchange=()=>{major=+byId('major').value;allFields=false;go(studyPage)};
  if(byId('resume'))set('resume',()=>start(true))
 }
@@ -131,7 +131,8 @@ function jobsPage(){
  byId('sector').onchange=()=>{byId('school').value='-1';show()};byId('school').onchange=show;byId('find').oninput=show;set('home',()=>go(landing));show()
 }
 el.addEventListener('click',e=>{const b=e.target.closest('[data-jump]');if(b){e.stopPropagation();const i=+b.dataset.jump,fromMajor=b.closest('#majorJobs'),fromCareer=view==='careerReport';jobsPage();byId('find').value=J[i];byId('find').oninput();const details=Array.from(byId('cards').querySelectorAll('article')).find(a=>a.querySelector('input')?.dataset.check===String(i))?.querySelector('details');if(details)details.open=true;
- if(fromCareer){byId('home').textContent=L('← Career quiz results','← 職業診断の結果');set('home',()=>cqReturn(i))}
+ if(b.closest('#diaryDialog')){const origin=diaryOrigin;diaryOrigin=null;byId('home').textContent=L('← Back to topic','← 研究テーマに戻る');set('home',()=>{major=-1;diaryOrigin=origin;landing()})}
+ else if(fromCareer){byId('home').textContent=L('← Career quiz results','← 職業診断の結果');set('home',()=>cqReturn(i))}
  else if(fromMajor){byId('home').textContent='← '+M[major];set('home',()=>{studyPage();returnToWork(i)})}
  scrollTop()}});
 landing();restore(studyPage,jobsPage,catalogue)
